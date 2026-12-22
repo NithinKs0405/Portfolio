@@ -356,7 +356,22 @@ export function VoxelHero() {
         currentPx = targetPx;
       }
 
-      walker.style.transform = `translate3d(${Math.round(currentPx)}px, 0, 0)`;
+      // Ground contact shadow + arched bridge elevation so Nithin walks OVER the bridge, never IN the river!
+      const heroRect = heroSection?.getBoundingClientRect();
+      const stageW = getStageW();
+      const heroH = heroRect?.height || window.innerHeight;
+      const coverScale = Math.max(stageW / 1344, heroH / 756);
+      const offsetX = (stageW - 1344 * coverScale) / 2;
+      const charCenterX = currentPx + width / 2;
+      const bridgeStart = offsetX + 520 * coverScale;
+      const bridgeEnd = offsetX + 805 * coverScale;
+      let bridgeLiftPx = 0;
+      if (charCenterX > bridgeStart && charCenterX < bridgeEnd) {
+        const u = (charCenterX - bridgeStart) / (bridgeEnd - bridgeStart);
+        bridgeLiftPx = Math.sin(u * Math.PI) * (24 * coverScale);
+      }
+
+      walker.style.transform = `translate3d(${Math.round(currentPx)}px, ${-Math.round(bridgeLiftPx)}px, 0)`;
 
       // Smooth facing angle: 3/4 walk angle when moving, face viewer when stopped
       const targetYaw = isWalking ? dir * 1.15 : 0;
