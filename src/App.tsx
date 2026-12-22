@@ -103,9 +103,14 @@ export function App() {
       </header>
 
       <main>
-        {/* 1. DAYLIGHT PIXEL ALPINE VALLEY HERO + 3D VOXEL NITHIN */}
+        {/* 1. DAYLIGHT PIXEL ALPINE VALLEY HERO + WALKING 3D VOXEL NITHIN */}
         <section id="home" className="alpine-hero">
           <AlpineBackdrop />
+
+          {/* Character strolling freely across the sunny meadow background */}
+          <div className="voxel-meadow-stage">
+            <VoxelHero />
+          </div>
 
           <div className="hero-inner">
             <div className="hero-card">
@@ -138,11 +143,6 @@ export function App() {
                 <span>🎓 CGPA 7.33 / 10</span>
                 <span>⚡ Patent + Paper</span>
               </div>
-            </div>
-
-            <div className="voxel-slot">
-              <VoxelHero />
-              <div className="voxel-hint">CLICK ME TO JUMP!</div>
             </div>
           </div>
         </section>
