@@ -5,6 +5,7 @@ import {
   ExternalLink,
   FileText,
   GraduationCap,
+  Menu,
   ShieldCheck,
   Sparkles,
   X,
@@ -22,6 +23,7 @@ export function App() {
   const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
   const [selectedAward, setSelectedAward] = useState<AwardItem | null>(null);
   const [projectTrack, setProjectTrack] = useState<'AIML' | 'ANALYTICS'>('AIML');
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
 
   const notify = useCallback((msg: string) => {
@@ -53,18 +55,19 @@ export function App() {
     return () => observer.disconnect();
   }, []);
 
-  // Close modals on Escape
+  // Close modals and mobile menu on Escape
   useEffect(() => {
-    if (!selectedProject && !selectedAward) return;
+    if (!selectedProject && !selectedAward && !mobileMenuOpen) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setSelectedProject(null);
         setSelectedAward(null);
+        setMobileMenuOpen(false);
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [selectedProject, selectedAward]);
+  }, [selectedProject, selectedAward, mobileMenuOpen]);
 
   const { profile, projects, skills, education, awards } = resumeData;
   const flagship = projects[0]; // Repo Guardian — patent + journal publication
@@ -94,14 +97,36 @@ export function App() {
           <a href="#contact" className="px-nav-link">Contact</a>
         </nav>
 
-        <a
-          href={profile.resumePdfUrl}
-          download="Nithin-KS-Resume.pdf"
-          className="px-btn px-btn--pine px-btn--sm"
-        >
-          <Download size={13} strokeWidth={2.2} />
-          <span>CV PDF</span>
-        </a>
+        <div className="px-nav-right">
+          <a
+            href={profile.resumePdfUrl}
+            download="Nithin-KS-Resume.pdf"
+            className="px-btn px-btn--pine px-btn--sm"
+          >
+            <Download size={13} strokeWidth={2.2} />
+            <span>CV PDF</span>
+          </a>
+
+          <button
+            type="button"
+            className="px-menu-btn"
+            aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            aria-expanded={mobileMenuOpen}
+            onClick={() => setMobileMenuOpen((v) => !v)}
+          >
+            {mobileMenuOpen ? <X size={18} strokeWidth={2.4} /> : <Menu size={18} strokeWidth={2.4} />}
+          </button>
+        </div>
+
+        {mobileMenuOpen && (
+          <nav className="px-mobile-drawer" aria-label="Mobile navigation">
+            <a href="#showcase" className="px-mobile-link" onClick={() => setMobileMenuOpen(false)}>Showcase</a>
+            <a href="#work" className="px-mobile-link" onClick={() => setMobileMenuOpen(false)}>Projects</a>
+            <a href="#about" className="px-mobile-link" onClick={() => setMobileMenuOpen(false)}>About</a>
+            <a href="#honors" className="px-mobile-link" onClick={() => setMobileMenuOpen(false)}>Certs</a>
+            <a href="#contact" className="px-mobile-link" onClick={() => setMobileMenuOpen(false)}>Contact</a>
+          </nav>
+        )}
       </header>
 
       <main>

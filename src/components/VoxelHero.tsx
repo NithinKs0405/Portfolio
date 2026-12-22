@@ -469,7 +469,13 @@ export function VoxelHero() {
 
     // Click-to-walk state (NO autonomous roaming!)
     const getStageW = () => walker.parentElement?.clientWidth || window.innerWidth;
+    const getCharScale = () => {
+      const w = getStageW();
+      return w < 480 ? 0.72 : w < 768 ? 0.86 : 1;
+    };
     const clampX = (px: number) => Math.max(0, Math.min(Math.max(0, getStageW() - width), px));
+    let charScale = getCharScale();
+    world.scale.setScalar(charScale);
 
     let currentPx = clampX(getStageW() * 0.24);
     let targetPx = currentPx;
@@ -561,6 +567,8 @@ export function VoxelHero() {
     };
 
     const onResize = () => {
+      charScale = getCharScale();
+      world.scale.setScalar(charScale);
       currentPx = clampX(currentPx);
       targetPx = clampX(targetPx);
     };
@@ -639,7 +647,8 @@ export function VoxelHero() {
       if (!prefersReducedMotion && !isWalking && hasPointer) {
         const walkerRect = walker.getBoundingClientRect();
         const headScreenX = walkerRect.left + width / 2;
-        const headScreenY = walkerRect.bottom - headOffsetFromBottomPx - jumpY * 50;
+        const scaledHeadOffset = soleOffsetFromBottomPx + (headOffsetFromBottomPx - soleOffsetFromBottomPx) * charScale;
+        const headScreenY = walkerRect.bottom - scaledHeadOffset - jumpY * 50 * charScale;
         const dx = pointerX - headScreenX;
         const dy = pointerY - headScreenY;
         const desiredYaw = Math.max(-0.78, Math.min(0.78, Math.atan2(dx, 240)));
@@ -666,8 +675,8 @@ export function VoxelHero() {
       const strideBob = isWalking ? Math.abs(Math.sin(walkPhase)) * 0.06 : Math.sin(t * 2.1) * 0.012;
       char.position.y = jumpY + strideBob;
 
-      const shadowScale = Math.max(0.55, 1.0 - char.position.y * 0.16);
-      shadow.scale.set(shadowScale, 1, 1);
+      const shadowScale = Math.max(0.55, 1.0 - char.position.y * 0.16) * charScale;
+      shadow.scale.set(shadowScale, charScale, 1);
       shadowMat.opacity = Math.max(0.16, 0.4 - char.position.y * 0.08);
 
       for (let i = sparkles.length - 1; i >= 0; i--) {
