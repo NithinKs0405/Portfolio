@@ -262,32 +262,8 @@ export const resumeData: ResumeData = {
       repoUrl: 'https://github.com/NithinKs0405/sales-performance-dashboard',
     },
     {
-      id: 'proj-aegisflow',
-      index: '04',
-      year: '2025',
-      title: 'Aegisfow — Fraud & AML Detection',
-      client: 'Real-Time Fraud & AML Platform',
-      track: 'AIML',
-      category: 'AGENTS',
-      role: 'ML & Systems Developer',
-      shape: 'sphere',
-      summary:
-        'Real-time fraud and anti-money-laundering (AML) detection platform engineered to flag suspicious transaction patterns quickly.',
-      challenge:
-        'Financial transaction streams demand fast anomaly scoring and transparent risk signals to catch suspicious activity without blocking legitimate users.',
-      approach:
-        'Combined structured anomaly detection rules with machine learning pipelines and clean operational alert workflows designed for rapid analyst review.',
-      outcomes: [
-        { value: 'LIVE', label: 'Real-Time Scoring' },
-        { value: 'AML', label: 'Risk Rule Engine' },
-        { value: 'ML', label: 'Anomaly Detection' },
-      ],
-      stack: ['Python', 'Machine Learning', 'Data Pipelines', 'Anomaly Detection'],
-      repoUrl: 'https://github.com/NithinKs0405/Aegisfow',
-    },
-    {
       id: 'proj-churn',
-      index: '05',
+      index: '04',
       year: '2024',
       title: 'Customer Churn Analysis',
       client: 'customer-churn-analysis',
@@ -308,30 +284,6 @@ export const resumeData: ResumeData = {
       ],
       stack: ['Python', 'Pandas', 'NumPy', 'Scikit-learn', 'Seaborn'],
       repoUrl: 'https://github.com/NithinKs0405/customer-churn-analysis',
-    },
-    {
-      id: 'proj-ai-interviewer',
-      index: '06',
-      year: '2025',
-      title: 'AI Resume Interviewer',
-      client: '-AI-Resume-Interviewer',
-      track: 'AIML',
-      category: 'AGENTS',
-      role: 'AI Application Developer',
-      shape: 'crystal',
-      summary:
-        'AI-powered interview assistant that reads candidate resumes and conducts tailored interactive technical and behavioral practice sessions.',
-      challenge:
-        'Generic interview question banks rarely reflect a candidate’s actual projects, skills, or experience listed on their resume.',
-      approach:
-        'Built an LLM-driven workflow that extracts resume context and dynamically generates targeted follow-up questions with constructive feedback.',
-      outcomes: [
-        { value: 'AI', label: 'Resume-Aware Q&A' },
-        { value: 'LLM', label: 'Adaptive Prompts' },
-        { value: 'UX', label: 'Practice Workflow' },
-      ],
-      stack: ['Python', 'LLM Agents', 'NLP', 'Automation'],
-      repoUrl: 'https://github.com/NithinKs0405/-AI-Resume-Interviewer',
     },
   ],
 

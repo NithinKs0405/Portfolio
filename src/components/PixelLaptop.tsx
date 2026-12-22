@@ -51,42 +51,6 @@ function LaptopScreenArt({ project }: { project: ProjectItem }) {
     );
   }
 
-  if (project.id === 'proj-aegisflow') {
-    return (
-      <svg viewBox="0 0 240 150" className="pixelated" style={{ width: '100%', height: '100%', display: 'block' }}>
-        <rect width="240" height="150" fill="#171422" />
-        <rect x="0" y="0" width="240" height="18" fill="#2a223b" />
-        <text x="10" y="12" fill="#ffd166" fontSize="8" fontFamily="monospace">AEGISFOW · AML</text>
-        <rect x="16" y="30" width="208" height="22" fill="#252035" />
-        <rect x="24" y="37" width="84" height="8" fill="#7ee787" />
-        <rect x="168" y="37" width="44" height="8" fill="#2f9e44" />
-        <rect x="16" y="60" width="208" height="22" fill="#341e27" />
-        <rect x="24" y="67" width="110" height="8" fill="#ff8787" />
-        <rect x="168" y="67" width="44" height="8" fill="#e03131" />
-        <rect x="16" y="90" width="208" height="22" fill="#252035" />
-        <rect x="24" y="97" width="96" height="8" fill="#74c0fc" />
-        <rect x="168" y="97" width="44" height="8" fill="#f28c38" />
-        <text x="16" y="133" fill="#b197fc" fontSize="8" fontFamily="monospace">RISK STREAM: ACTIVE</text>
-      </svg>
-    );
-  }
-
-  if (project.id === 'proj-ai-interviewer') {
-    return (
-      <svg viewBox="0 0 240 150" className="pixelated" style={{ width: '100%', height: '100%', display: 'block' }}>
-        <rect width="240" height="150" fill="#121e26" />
-        <rect x="0" y="0" width="240" height="18" fill="#1d3340" />
-        <text x="10" y="12" fill="#66d9e8" fontSize="8" fontFamily="monospace">AI-INTERVIEWER</text>
-        <rect x="14" y="32" width="144" height="24" fill="#224152" />
-        <rect x="22" y="40" width="118" height="7" fill="#d0ebff" />
-        <rect x="82" y="66" width="144" height="26" fill="#2b5848" />
-        <rect x="92" y="75" width="112" height="7" fill="#d3f9d8" />
-        <rect x="14" y="102" width="166" height="24" fill="#224152" />
-        <rect x="22" y="110" width="136" height="7" fill="#ffe066" />
-      </svg>
-    );
-  }
-
   if (project.id === 'proj-churn') {
     return (
       <svg viewBox="0 0 240 150" className="pixelated" style={{ width: '100%', height: '100%', display: 'block' }}>
