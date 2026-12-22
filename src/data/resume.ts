@@ -305,6 +305,7 @@ export const resumeData: ResumeData = {
         'TensorFlow',
         'Computer Vision',
         'Ensemble Learning',
+        'RAG',
       ],
     },
     {
