@@ -22,8 +22,16 @@ function makeCanvasTex(
   return tex;
 }
 
-function makeMat(tex: THREE.CanvasTexture, disposables: { dispose: () => void }[], transparent = false) {
-  const mat = new THREE.MeshLambertMaterial({ map: tex, transparent, alphaTest: transparent ? 0.5 : 0 });
+function makeMat(
+  tex: THREE.CanvasTexture,
+  disposables: { dispose: () => void }[],
+  transparent = false
+) {
+  const mat = new THREE.MeshLambertMaterial({
+    map: tex,
+    transparent,
+    alphaTest: transparent ? 0.5 : 0,
+  });
   disposables.push(mat);
   return mat;
 }
@@ -41,10 +49,14 @@ function fillGrid(ctx: CanvasRenderingContext2D, rows: string[], palette: Record
 }
 
 /**
- * Chibi 3D voxel likeness of Nithin KS styled directly after the close-up reference:
- * big wide cute head with subtle curly hair cap layer, tall crisp eyes with white glint,
- * rosy cheeks, neat beard + subtle aviator glasses, compact dark blazer with white shirt
- * collar peek, short dark trousers, and crisp protruding white sneaker toe caps.
+ * Exact chibi 3D voxel character matching the 3 uploaded reference angles:
+ * - Chunky textured warm-brown messy hair + layered fringe bangs + crown tuft
+ * - Tall dark-brown oval eyes with crisp 1px white glints, warm brows, rosy cheeks,
+ *   tiny L-shaped nose, and small centered mouth
+ * - Dark charcoal-black sweater with crisp white shirt collar peek at neckline
+ * - Compact arms with warm tan hands, short deep-navy jeans, light-grey/white sneaker soles
+ * - Smooth 90° side-profile click-to-walk (strictly inside meadow band + over bridge deck),
+ *   relaxed arms-at-sides idle, pointer-tracking head rotation, and jump + sparkles!
  */
 export function VoxelHero() {
   const walkerRef = useRef<HTMLDivElement>(null);
@@ -80,135 +92,169 @@ export function VoxelHero() {
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(30, width / height, 0.1, 40);
-    camera.position.set(0, 1.48, 6.8);
-    camera.lookAt(0, 1.24, 0);
+    const camera = new THREE.PerspectiveCamera(28, width / height, 0.1, 40);
+    camera.position.set(0, 1.38, 6.7);
+    camera.lookAt(0, 1.18, 0);
     camera.updateMatrixWorld();
     camera.updateProjectionMatrix();
 
-    // Dynamic projection of sneaker soles (y=0) & eye center (y=1.82)
+    // Dynamic projection of sneaker soles (y=0) & eye center (y=1.68)
     const soleNdc = new THREE.Vector3(0, 0, 0).project(camera);
     const soleOffsetFromBottomPx = ((soleNdc.y + 1) * 0.5) * height;
-    const eyeNdc = new THREE.Vector3(0, 1.82, 0).project(camera);
+    const eyeNdc = new THREE.Vector3(0, 1.68, 0).project(camera);
     const headOffsetFromBottomPx = ((eyeNdc.y + 1) * 0.5) * height;
 
-    // Warm balanced alpine daylight lighting matching the meadow & close-up reference
-    scene.add(new THREE.HemisphereLight(0xf3f9ff, 0x73bc47, 1.38));
-    const sun = new THREE.DirectionalLight(0xfff5db, 0.88);
-    sun.position.set(4, 9, 6);
+    // Bright daylight lighting matching the reference close-up screenshots
+    scene.add(new THREE.HemisphereLight(0xf6faff, 0x86c74f, 1.48));
+    const sun = new THREE.DirectionalLight(0xfff5dc, 0.78);
+    sun.position.set(3, 8, 6);
     scene.add(sun);
 
     const disposables: { dispose: () => void }[] = [];
 
-    // Exact warm sunlit pixel palette matching reference close-up + Nithin KS features
+    // Exact pixel palette sampled from the 3 uploaded character screenshots
     const P: Record<string, string> = {
-      h: '#3d2817', // rich warm dark-brown hair
-      H: '#543922', // sunlit hair highlight
-      k: '#26170c', // deep hair curl shadow
-      s: '#c59c78', // warm natural skin base
-      S: '#d2ad8b', // sunlit skin highlight
-      d: '#a67b58', // ear / nose / chin shadow
-      r: '#c98074', // soft rosy cheek blush
-      e: '#1f1b18', // crisp dark vertical eye
-      W: '#ffffff', // cute eye glint dot
-      m: '#a86455', // subtle small mouth
-      b: '#352418', // neat subtle beard/mustache
-      g: '#2b2f38', // slim aviator frame
-      l: '#88c9f7', // gentle sky-blue tinted lens
-      n: '#181c22', // sleek dark charcoal-navy blazer
-      N: '#232933', // blazer subtle crease highlight
-      c: '#11141a', // blazer dark seam
-      w: '#e8e5dc', // crisp white shirt collar peek
-      p: '#1b2638', // dark navy trousers
-      P: '#25344d', // trouser highlight
-      o: '#1a2029', // dark shoe top
-      u: '#dfded8', // crisp light-grey/white sneaker sole
-      U: '#b8b7b0', // sneaker sole edge shade
+      h: '#4d3219', // warm brown hair base
+      H: '#634224', // sunlit brown highlight
+      d: '#352010', // dark hair curl shadow
+      k: '#26160a', // deepest curl shadow
+      s: '#c7a17d', // warm tan-peach skin base
+      S: '#d4b18e', // light skin highlight
+      n: '#aa8460', // ear / side shade / nose shadow
+      a: '#946b48', // deeper nose / ear crease
+      r: '#c98377', // soft rosy cheek blush
+      e: '#261c17', // tall dark-brown eye
+      W: '#ffffff', // crisp white eye glint
+      b: '#54381f', // warm soft eyebrow
+      m: '#a36255', // small centered mouth
+      M: '#b57467', // lower lip highlight
+      t: '#171a20', // dark charcoal-black sweater
+      T: '#232831', // sweater subtle fold highlight
+      c: '#0e1015', // deep sweater hem/seam
+      w: '#dcdad2', // crisp off-white collar peek
+      f: '#efede6', // bright collar glint
+      p: '#1e2a3d', // deep navy trousers/jeans
+      P: '#283850', // jeans highlight
+      j: '#141d2b', // jeans shadow
+      u: '#c6c5be', // crisp light-grey sneaker sole
+      U: '#e5e4dd', // sneaker top white accent
+      v: '#94938c', // sneaker sole bottom edge
     };
 
     const tex = (rows: string[]) =>
       makeCanvasTex(rows[0].length, rows.length, (ctx) => fillGrid(ctx, rows, P), disposables);
 
-    // ---- 1. CHIBI HEAD (clean 12x10 cube matching close-up proportions) ----
+    // ---- 1. HEAD (14x12 front, 12x12 sides/back — exact match to the 3 screenshots!) ----
     const headFront = tex([
-      'kHhHkhHhHkhH',
-      'hHkHhHkHhHkh',
-      'hHkHhsshhHkh',
-      'hssbssssbssh',
-      'ssgWlgglWgss',
-      'ssglelglenss',
-      'ssggsdSgggss',
-      'srsbbssbbsrs',
-      'sssbmmmmbsss',
-      'ssbbbbbbbbss',
+      'dHhHdhHhHdhHhH',
+      'hHdHhHdHhHdHhH',
+      'HhdHhhdHhdHhhd',
+      'hdhHdhshdhHdhS',
+      'hssbbssssbbssh',
+      'ssSWeSSssWeSss',
+      'ssseesssseesss',
+      'ssseessnnessss',
+      'srrsssnassssrr',
+      'ssssssmmmsssss',
+      'sssssssMssssss',
+      'sssssSSSSsssss',
     ]);
+
+    // Right side (+X, visible when walking right -> faces right!)
     const headSideR = tex([
-      'kHhHkhHhHkhH',
-      'hHkHhHkHhHkh',
-      'hHkHhHkHhHkh',
-      'hHkHhkHsssss',
-      'hkhHhkggggss',
-      'hHkHhksdssss',
-      'hkhHhhsssdss',
-      'hkhHhhssssss',
-      'hkHhhbsbbbss',
-      'hhkssbbbbsss',
+      'dHhHdhHhHdhH',
+      'hHdHhHdHhHdH',
+      'HhdHhhdHhdHh',
+      'hdHhHdHhHsss',
+      'hHdHhHdHssss',
+      'hdhHdhhSssss',
+      'hHdhdhSssass',
+      'hdhhdhSsnass',
+      'hkhkdhSsssss',
+      'hkhkssSsssss',
+      'ksssssSSSSss',
+      'snssssSSSSsn',
     ]);
+
+    // Left side (-X, visible when walking left -> faces left!)
     const headSideL = tex([
-      'HhkHhHhkHhHk',
-      'hkHhHkHhHkHh',
-      'hHkHhkHhHkhH',
-      'sssssHhkHkhH',
-      'ssggggkhHkhH',
-      'ssssdskHkhHh',
-      'ssdssshhHkhH',
-      'sssssshhHkhH',
-      'ssbbbsbhhHkh',
-      'sssbbbbsskhh',
+      'HhHdhHhHdhHd',
+      'HdHhHdHhHdHh',
+      'hHdHhdHhdHhH',
+      'sssHhHdHhHdh',
+      'ssssHhdHhHdh',
+      'ssssShhdHhHd',
+      'ssassShdhHdH',
+      'ssansShdhhdh',
+      'sssssShdkhkh',
+      'sssssSsskhkh',
+      'ssSSSSsssssk',
+      'nsSSSSssssns',
     ]);
+
     const headBack = tex([
-      'kHhHkhHhHkhH',
-      'hHkHhHkHhHkh',
-      'HkhHhkHhHkHh',
-      'hHkHhkHhHkhH',
-      'kHhHkhHhHkhH',
-      'hHkHhHkHhHkh',
-      'HkhHhkHhHkHh',
-      'hkhHkhhkHhkh',
-      'hkhhkkhhkkhh',
-      'ksskksskkssk',
+      'dHhHdhHhHdhHhH',
+      'hHdHhHdHhHdHhH',
+      'HhdHhhdHhdHhhd',
+      'hdHhhdHhdHhhdh',
+      'dHhHdhHhHdhHhH',
+      'hHdHhHdHhHdHhH',
+      'HhdHhhdHhdHhhd',
+      'hdhdkhdkhdkhdh',
+      'dkhdhhdkhhdkhd',
+      'dhkssdkhdksskh',
+      'knsssknnkssskn',
+      'ssssssssssssss',
     ]);
+
     const headTop = tex([
-      'kHhHkhHhHkhH',
-      'hHkHhHkHhHkh',
-      'HkhHhkHhHkHh',
-      'hHkHhkHhHkhH',
-      'kHhHkhHhHkhH',
-      'hHkHhHkHhHkh',
-      'HkhHhkHhHkHh',
-      'hHkHhkHhHkhH',
-      'kHhHkhHhHkhH',
-      'hHkHhHkHhHkh',
-      'HkhHhkHhHkHh',
-      'kHhHkhHhHkhH',
+      'dHhHdhHhHdhHhH',
+      'hHdHhHdHhHdHhH',
+      'HhdHhhdHhdHhhd',
+      'hdHhhdHhdHhhdh',
+      'dHhHdhHhHdhHhH',
+      'hHdHhHdHhHdHhH',
+      'HhdHhhdHhdHhhd',
+      'hdHhhdHhdHhhdh',
+      'dHhHdhHhHdhHhH',
+      'hHdHhHdHhHdHhH',
+      'HhdHhhdHhdHhhd',
+      'dHhHdhHhHdhHhH',
     ]);
-    const headBot = tex(Array(10).fill('ssbbbbbbbbss'));
+
+    const headBot = tex(Array(10).fill('sssnnnnnnnnsss'));
 
     const headMats = [
-      makeMat(headSideR, disposables),
-      makeMat(headSideL, disposables),
-      makeMat(headTop, disposables),
-      makeMat(headBot, disposables),
-      makeMat(headFront, disposables),
-      makeMat(headBack, disposables),
+      makeMat(headSideR, disposables), // +X
+      makeMat(headSideL, disposables), // -X
+      makeMat(headTop, disposables),   // +Y
+      makeMat(headBot, disposables),   // -Y
+      makeMat(headFront, disposables), // +Z
+      makeMat(headBack, disposables),  // -Z
     ];
 
-    // Subtle thin textured hair-fringe cap (gives exact cute top tuft & bangs silhouette!)
-    const bangsFront = tex([
-      'kHhHkhHhHkhH',
-      'hH kH hH kHh',
-      '.h..H..h..k.',
-      '............',
+    // Subtle outer hair-fringe cap (gives the exact messy layered bangs & crown silhouette!)
+    const fringeFront = tex([
+      'dHhHdhHhHdhHhH',
+      'hHdHhHdHhHdHhH',
+      'HhdHhhdHhdHhhd',
+      'hd.Hdh.h..H.h.',
+      'h..d...d..h..d',
+      '..............',
+      '..............',
+      '..............',
+      '..............',
+      '..............',
+      '..............',
+      '..............',
+    ]);
+    const fringeSideR = tex([
+      'dHhHdhHhHdhH',
+      'hHdHhHdHhHdH',
+      'HhdHhhdHhdHh',
+      'hdHhHdHhH...',
+      'hHdHhH..d...',
+      'h.h.d.......',
       '............',
       '............',
       '............',
@@ -216,64 +262,55 @@ export function VoxelHero() {
       '............',
       '............',
     ]);
-    const bangsSideR = tex([
-      'kHhHkhHhHkhH',
-      'hHkHhHkHhHkh',
-      'hHkHhHkH.h.k',
-      'hHkHhk......',
-      'hkhHh.......',
+    const fringeSideL = tex([
+      'HhHdhHhHdhHd',
+      'HdHhHdHhHdHh',
+      'hHdHhdHhdHhH',
+      '...HhHdHhHdh',
+      '...d..HhHdhH',
+      '.......d.h.h',
       '............',
-      '............',
-      '............',
-      '............',
-      '............',
-    ]);
-    const bangsSideL = tex([
-      'HhkHhHhkHhHk',
-      'hkHhHkHhHkHh',
-      'k.h.HkHhHkhH',
-      '......khHkhH',
-      '.......hHkhH',
       '............',
       '............',
       '............',
       '............',
       '............',
     ]);
-    const transparentTex = tex(Array(10).fill('............'));
-    const bangsMats = [
-      makeMat(bangsSideR, disposables, true),
-      makeMat(bangsSideL, disposables, true),
+    const emptyFace = tex(Array(12).fill('..............'));
+
+    const fringeMats = [
+      makeMat(fringeSideR, disposables, true),
+      makeMat(fringeSideL, disposables, true),
       makeMat(headTop, disposables, true),
-      makeMat(transparentTex, disposables, true),
-      makeMat(bangsFront, disposables, true),
+      makeMat(emptyFace, disposables, true),
+      makeMat(fringeFront, disposables, true),
       makeMat(headBack, disposables, true),
     ];
 
-    // ---- 2. COMPACT DARK BLAZER TORSO WITH WHITE COLLAR PEEK ----
+    // ---- 2. DARK CHARCOAL SWEATER WITH WHITE COLLAR PEEK ----
     const torsoFront = tex([
-      'nnwwsswwnn',
-      'nnnwWwwnnn',
-      'nNnwWwnNnn',
-      'nnncwcnnnn',
-      'nNnnnnnNnn',
-      'nnnNNnnnnn',
-      'nnnnnnnnnn',
-      'nccnnnnccn',
+      'twwfwwsswwfw',
+      'tttwfssssfwt',
+      'ttTtwwffwwTt',
+      'tttttttttttt',
+      'tTttttttttTt',
+      'ttTTTTTTTttt',
+      'tttttttttttt',
+      'tccttttttctt',
     ]);
     const torsoBack = tex([
-      'nNnnnnnnNn',
-      'nnnnnnnnnn',
-      'nNnnnnnnNn',
-      'nnnnnnnnnn',
-      'nnnNNnnnnn',
-      'nnnnnnnnnn',
-      'cccccccccc',
-      'nnnnnnnnnn',
+      'ttTTttTTttTT',
+      'tttttttttttt',
+      'tTttttttttTt',
+      'tttttttttttt',
+      'tttTTTTTTttt',
+      'tttttttttttt',
+      'tttttttttttt',
+      'cccccccccccc',
     ]);
-    const torsoSide = tex(Array(8).fill('nNnn'));
-    const torsoTop = tex(Array(4).fill('nnwwsswwnn'));
-    const torsoBot = tex(Array(4).fill('cccccccc'));
+    const torsoSide = tex(Array(8).fill('tTtt'));
+    const torsoTop = tex(Array(4).fill('twwfwwsswwfw'));
+    const torsoBot = tex(Array(4).fill('cccccccccccc'));
 
     const torsoMats = [
       makeMat(torsoSide, disposables),
@@ -286,55 +323,56 @@ export function VoxelHero() {
 
     // ---- 3. COMPACT SLEEVES & HANDS ----
     const armFace = tex([
-      'nNn',
-      'nnn',
-      'nNn',
-      'nnn',
+      'tTt',
+      'ttt',
+      'tTt',
+      'ttt',
+      'ttt',
       'ccc',
       'sSs',
-      'sds',
+      'sns',
     ]);
     const armMats = [
       makeMat(armFace, disposables),
       makeMat(armFace, disposables),
-      makeMat(tex(Array(3).fill('nNn')), disposables),
-      makeMat(tex(Array(3).fill('sSs')), disposables),
+      makeMat(tex(Array(3).fill('tTt')), disposables),
+      makeMat(tex(Array(3).fill('sns')), disposables),
       makeMat(armFace, disposables),
       makeMat(armFace, disposables),
     ];
 
-    // ---- 4. SHORT TROUSERS & CRISP WHITE SNEAKERS ----
+    // ---- 4. SHORT NAVY JEANS & LIGHT-GREY/WHITE SNEAKER SOLES ----
     const legFace = tex([
       'pPp',
       'ppp',
       'pPp',
-      'ppp',
-      'oOo',
-      'uuu',
+      'pjp',
+      'UUU',
+      'uvv',
     ]);
     const legMats = [
       makeMat(legFace, disposables),
       makeMat(legFace, disposables),
       makeMat(tex(Array(3).fill('ppp')), disposables),
-      makeMat(tex(Array(3).fill('UUU')), disposables),
+      makeMat(tex(Array(3).fill('vvv')), disposables),
       makeMat(legFace, disposables),
       makeMat(legFace, disposables),
     ];
 
-    const shoeToeMat = makeMat(
+    const toeMat = makeMat(
       tex([
-        'ooo',
-        'uUu',
+        'UUU',
+        'uvv',
       ]),
       disposables
     );
 
-    // Thin flat crisp olive shadow strip right underneath sneaker soles (matches close-up!)
-    const shadowGeo = new THREE.PlaneGeometry(1.18, 0.42);
+    // Thin flat crisp olive contact shadow directly under sneaker soles (matches close-ups!)
+    const shadowGeo = new THREE.PlaneGeometry(1.16, 0.36);
     const shadowMat = new THREE.MeshBasicMaterial({
-      color: 0x3f6e21,
+      color: 0x3f701e,
       transparent: true,
-      opacity: 0.42,
+      opacity: 0.4,
       depthWrite: false,
     });
     const shadow = new THREE.Mesh(shadowGeo, shadowMat);
@@ -343,71 +381,70 @@ export function VoxelHero() {
     scene.add(shadow);
     disposables.push(shadowGeo, shadowMat);
 
-    // Assemble cute compact chibi character
+    // Assemble cute compact chibi character matching exact screenshot proportions
     const world = new THREE.Group();
     scene.add(world);
     const char = new THREE.Group();
     world.add(char);
 
-    const legGeo = new THREE.BoxGeometry(0.32, 0.56, 0.38);
-    const toeGeo = new THREE.BoxGeometry(0.31, 0.18, 0.14);
-    const torsoGeo = new THREE.BoxGeometry(0.76, 0.72, 0.42);
-    const armGeo = new THREE.BoxGeometry(0.28, 0.66, 0.34);
-    const headGeo = new THREE.BoxGeometry(1.26, 0.96, 1.06);
-    const capGeo = new THREE.BoxGeometry(1.34, 1.02, 1.14);
+    const legGeo = new THREE.BoxGeometry(0.32, 0.46, 0.36);
+    const toeGeo = new THREE.BoxGeometry(0.31, 0.14, 0.13);
+    const torsoGeo = new THREE.BoxGeometry(0.68, 0.68, 0.38);
+    const armGeo = new THREE.BoxGeometry(0.24, 0.66, 0.32);
+    const headGeo = new THREE.BoxGeometry(1.18, 0.94, 0.98);
+    const capGeo = new THREE.BoxGeometry(1.24, 0.98, 1.04);
     disposables.push(legGeo, toeGeo, torsoGeo, armGeo, headGeo, capGeo);
 
-    // Legs pivoted at hip y = 0.56 (sneaker soles sit EXACTLY at y = 0.00!)
+    // Legs pivoted at hip y = 0.46 (soles sit EXACTLY at y = 0.00!)
     const leftLeg = new THREE.Group();
-    leftLeg.position.set(-0.18, 0.56, 0);
+    leftLeg.position.set(-0.17, 0.46, 0);
     const leftLegM = new THREE.Mesh(legGeo, legMats);
-    leftLegM.position.y = -0.28;
-    const leftToe = new THREE.Mesh(toeGeo, shoeToeMat);
-    leftToe.position.set(0, -0.47, 0.24);
+    leftLegM.position.y = -0.23;
+    const leftToe = new THREE.Mesh(toeGeo, toeMat);
+    leftToe.position.set(0, -0.39, 0.22);
     leftLeg.add(leftLegM, leftToe);
     char.add(leftLeg);
 
     const rightLeg = new THREE.Group();
-    rightLeg.position.set(0.18, 0.56, 0);
+    rightLeg.position.set(0.17, 0.46, 0);
     const rightLegM = new THREE.Mesh(legGeo, legMats);
-    rightLegM.position.y = -0.28;
-    const rightToe = new THREE.Mesh(toeGeo, shoeToeMat);
-    rightToe.position.set(0, -0.47, 0.24);
+    rightLegM.position.y = -0.23;
+    const rightToe = new THREE.Mesh(toeGeo, toeMat);
+    rightToe.position.set(0, -0.39, 0.22);
     rightLeg.add(rightLegM, rightToe);
     char.add(rightLeg);
 
-    // Torso
+    // Torso (sweater width 0.68 + two slim arms 0.24 each = 1.16, matching head width 1.18!)
     const torso = new THREE.Mesh(torsoGeo, torsoMats);
-    torso.position.set(0, 0.92, 0);
+    torso.position.set(0, 0.8, 0);
     char.add(torso);
 
-    // Arms pivoted at shoulder y = 1.24
+    // Arms pivoted at shoulder y = 1.12
     const leftArm = new THREE.Group();
-    leftArm.position.set(-0.5, 1.24, 0);
+    leftArm.position.set(-0.46, 1.12, 0);
     const leftArmM = new THREE.Mesh(armGeo, armMats);
-    leftArmM.position.y = -0.32;
+    leftArmM.position.y = -0.31;
     leftArm.add(leftArmM);
     char.add(leftArm);
 
     const rightArm = new THREE.Group();
-    rightArm.position.set(0.5, 1.24, 0);
+    rightArm.position.set(0.46, 1.12, 0);
     const rightArmM = new THREE.Mesh(armGeo, armMats);
-    rightArmM.position.y = -0.32;
+    rightArmM.position.y = -0.31;
     rightArm.add(rightArmM);
     char.add(rightArm);
 
-    // Big cute chibi head + subtle hair-tuft outer layer
+    // Big cute chibi head + subtle hair-fringe cap + crown tuft
     const head = new THREE.Group();
-    head.position.set(0, 1.28, 0);
+    head.position.set(0, 1.14, 0);
     const headM = new THREE.Mesh(headGeo, headMats);
-    headM.position.y = 0.48;
-    const capM = new THREE.Mesh(capGeo, bangsMats);
-    capM.position.y = 0.51;
-    // Tiny signature hair tuft on crown
-    const tuftGeo = new THREE.BoxGeometry(0.24, 0.12, 0.22);
-    const tuftMat = new THREE.MeshLambertMaterial({ color: 0x3d2817 });
+    headM.position.y = 0.47;
+    const capM = new THREE.Mesh(capGeo, fringeMats);
+    capM.position.y = 0.5;
+    const tuftGeo = new THREE.BoxGeometry(0.18, 0.1, 0.18);
+    const tuftMat = new THREE.MeshLambertMaterial({ color: 0x4d3219 });
     const tuft = new THREE.Mesh(tuftGeo, tuftMat);
-    tuft.position.set(-0.22, 1.06, 0.08);
+    tuft.position.set(-0.18, 1.02, 0.08);
     disposables.push(tuftGeo, tuftMat);
     head.add(headM, capM, tuft);
     char.add(head);
@@ -422,7 +459,7 @@ export function VoxelHero() {
         const mat = new THREE.MeshBasicMaterial({ color: cols[i % cols.length] });
         disposables.push(mat);
         const m = new THREE.Mesh(sparkleGeo, mat);
-        m.position.set((Math.random() - 0.5) * 1.0, 1.2 + Math.random() * 1.2, (Math.random() - 0.5) * 0.5);
+        m.position.set((Math.random() - 0.5) * 0.9, 1.1 + Math.random() * 1.1, (Math.random() - 0.5) * 0.5);
         world.add(m);
         sparkles.push({
           mesh: m,
@@ -640,7 +677,7 @@ export function VoxelHero() {
 
       const shadowScale = Math.max(0.55, 1.0 - char.position.y * 0.16);
       shadow.scale.set(shadowScale, 1, 1);
-      shadowMat.opacity = Math.max(0.16, 0.42 - char.position.y * 0.08);
+      shadowMat.opacity = Math.max(0.16, 0.4 - char.position.y * 0.08);
 
       for (let i = sparkles.length - 1; i >= 0; i--) {
         const sp = sparkles[i];
