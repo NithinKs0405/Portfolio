@@ -35,6 +35,7 @@ export interface ProjectItem {
   year: string;
   title: string;
   client: string;
+  track: 'AIML' | 'ANALYTICS';
   category: Exclude<ProjectCategory, 'ALL'>;
   role: string;
   shape: ShapeId;

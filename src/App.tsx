@@ -63,6 +63,8 @@ export function App() {
 
   const { profile, projects, skills, education, awards } = resumeData;
   const flagship = projects[0]; // Repo Guardian — patent + journal publication
+  const aimlProjects = projects.filter((p) => p.track === 'AIML');
+  const analyticsProjects = projects.filter((p) => p.track === 'ANALYTICS');
 
   const honorIcons = [ShieldCheck, FileText, Code2, Sparkles, Award, GraduationCap];
   const honorTones = ['', 'honor-icon--sky', 'honor-icon--green', '', 'honor-icon--sky', 'honor-icon--green'];
@@ -78,7 +80,8 @@ export function App() {
 
         <nav className="px-nav-links" aria-label="Main navigation">
           <a href="#showcase" className="px-nav-link">Showcase</a>
-          <a href="#work" className="px-nav-link">Work</a>
+          <a href="#work" className="px-nav-link">AI &amp; ML</a>
+          <a href="#analytics" className="px-nav-link">Analytics</a>
           <a href="#about" className="px-nav-link">About</a>
           <a href="#honors" className="px-nav-link">Honors</a>
           <a href="#contact" className="px-nav-link">Contact</a>
@@ -246,21 +249,46 @@ export function App() {
           </div>
         </section>
 
-        {/* 3. WORK GALLERY WITH PIXEL LAPTOP MOCKUPS */}
+        {/* 3. AI & ML PROJECTS (DEDICATED SECTION) */}
         <section id="work" className="px-section px-section--meadow">
           <div className="container">
             <div className="sec-head reveal">
               <div>
-                <span className="sec-kicker">WORK ARCHIVE</span>
-                <h2 className="sec-title">Selected Projects</h2>
+                <span className="sec-kicker">TRACK 01 · AI &amp; ML</span>
+                <h2 className="sec-title">AI &amp; ML Projects</h2>
               </div>
               <p className="sec-sub">
-                Click any pixel laptop to open full architecture notes, tools, and outcomes.
+                Computer vision, multi-agent LLM systems, and real-time anomaly detection — each linked directly to its GitHub repo.
               </p>
             </div>
 
-            <div className="laptop-grid reveal">
-              {projects.map((proj) => (
+            <div className="laptop-grid laptop-grid--2col reveal">
+              {aimlProjects.map((proj) => (
+                <PixelLaptop
+                  key={proj.id}
+                  project={proj}
+                  onOpen={setSelectedProject}
+                />
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* 3B. DATA ANALYTICS PROJECTS (DEDICATED SECTION) */}
+        <section id="analytics" className="px-section px-section--sky">
+          <div className="container">
+            <div className="sec-head reveal">
+              <div>
+                <span className="sec-kicker">TRACK 02 · ANALYTICS</span>
+                <h2 className="sec-title">Data Analytics</h2>
+              </div>
+              <p className="sec-sub">
+                KPI dashboards, SQL/Python analytics pipelines, and predictive churn studies — linked directly to GitHub.
+              </p>
+            </div>
+
+            <div className="laptop-grid laptop-grid--2col reveal">
+              {analyticsProjects.map((proj) => (
                 <PixelLaptop
                   key={proj.id}
                   project={proj}

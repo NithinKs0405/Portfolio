@@ -403,6 +403,15 @@ a {
   background-size: auto, 24px 24px, 24px 24px;
 }
 
+.px-section--sky {
+  background: linear-gradient(to bottom, #dfeffb 0%, #cde4f7 100%);
+  background-image:
+    linear-gradient(to bottom, rgba(223, 239, 251, 0.92), rgba(205, 228, 247, 0.94)),
+    linear-gradient(90deg, rgba(22, 32, 42, 0.045) 1px, transparent 1px),
+    linear-gradient(rgba(22, 32, 42, 0.045) 1px, transparent 1px);
+  background-size: auto, 24px 24px, 24px 24px;
+}
+
 .px-section--paper {
   background: var(--paper);
 }
@@ -565,6 +574,10 @@ a {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 26px;
+}
+
+.laptop-grid--2col {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .laptop-card {
@@ -1050,6 +1063,7 @@ a {
   }
 
   .laptop-grid,
+  .laptop-grid--2col,
   .honors-grid {
     grid-template-columns: 1fr;
   }
