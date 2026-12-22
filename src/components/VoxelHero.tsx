@@ -2,23 +2,26 @@ import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 
 /**
- * Interactive 3D Voxel likeness of Nithin KS that strolls across the alpine meadow:
- * curly dark hair, aviator glasses with sky-blue reflection, neat beard, white shirt,
- * navy blazer, articulated walk cycle (arms + legs + stride bounce + contact shadow),
- * periodic pause-and-wave toward the viewer, speech bubble, and click-to-jump!
+ * Interactive 3D Voxel likeness of Nithin KS standing on the alpine meadow.
+ * Click anywhere in the hero background to make him walk straight to that spot,
+ * or click directly on him to make him jump with voxel sparkles!
  */
 export function VoxelHero() {
   const walkerRef = useRef<HTMLDivElement>(null);
   const canvasHostRef = useRef<HTMLDivElement>(null);
-  const [bubble, setBubble] = useState("hi! i'm nithin");
+  const markerRef = useRef<HTMLDivElement>(null);
+  const [bubble, setBubble] = useState("click anywhere to walk!");
   const [showBubble, setShowBubble] = useState(true);
 
   useEffect(() => {
     const walker = walkerRef.current;
     const container = canvasHostRef.current;
+    const marker = markerRef.current;
     if (!walker || !container) return;
 
+    const heroSection = walker.closest('.alpine-hero') as HTMLElement | null;
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
     let renderer: THREE.WebGLRenderer;
     try {
       renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
@@ -147,7 +150,7 @@ export function VoxelHero() {
     addVoxel(leftArm, 0, -0.96, 0, skin, 0.3, 0.26, 0.32);
     char.add(leftArm);
 
-    // Right arm (swings while walking, waves when paused!)
+    // Right arm (swings while walking, waves when idle)
     const rightArm = new THREE.Group();
     rightArm.position.set(0.84, 2.1, 0);
     addVoxel(rightArm, 0, -0.44, 0, navy, 0.36, 0.9, 0.42);
@@ -219,7 +222,7 @@ export function VoxelHero() {
     addVoxel(head, -0.12, 1.56, 0.22, hair, 0.38, 0.18, 0.36);
     addVoxel(head, 0.28, 1.54, -0.18, hairHi, 0.36, 0.18, 0.34);
 
-    // Floating celebratory sparkles on click
+    // Celebratory sparkles on jump
     const sparkles: { mesh: THREE.Mesh; vel: THREE.Vector3; life: number }[] = [];
     const spawnSparkles = () => {
       const cols = [0xffd166, 0x70d6ff, 0xff70a6, 0xa9e5bb, 0xffffff];
@@ -244,35 +247,85 @@ export function VoxelHero() {
       }
     };
 
-    // Walking state across the full alpine meadow!
-    let xFrac = 0.26; // 0..1 across hero width
-    let dir = 1; // 1 = walking right, -1 = walking left
-    let pauseTimer = 1.6; // start paused briefly greeting the user
-    let nextPauseDist = 0.28;
-    let walkedSincePause = 0;
+    // Click-to-walk state (NO autonomous roaming!)
+    const getStageW = () => walker.parentElement?.clientWidth || window.innerWidth;
+    const clampX = (px: number) => {
+      const maxX = Math.max(0, getStageW() - width);
+      return Math.max(0, Math.min(maxX, px));
+    };
+
+    let currentPx = clampX(getStageW() * 0.24);
+    let targetPx = currentPx;
+    let dir = 1;
     let walkPhase = 0;
     let yaw = 0;
     let jumpVel = 0;
     let jumpY = 0;
     let bubbleTimer: number | null = null;
-    const phrases = ["hi! i'm nithin", 'ai & ds builder', 'click me!'];
-    let phraseIdx = 0;
 
-    const triggerJump = () => {
-      if (jumpY < 0.05) {
-        jumpVel = 6.2;
-        spawnSparkles();
-        phraseIdx = (phraseIdx + 1) % phrases.length;
-        setBubble('woohoo!');
-        setShowBubble(true);
-        if (bubbleTimer) window.clearTimeout(bubbleTimer);
-        bubbleTimer = window.setTimeout(() => {
-          setBubble(phrases[phraseIdx]);
-        }, 1200);
+    const showMessage = (msg: string, duration = 2200) => {
+      setBubble(msg);
+      setShowBubble(true);
+      if (bubbleTimer) window.clearTimeout(bubbleTimer);
+      if (duration > 0) {
+        bubbleTimer = window.setTimeout(() => setShowBubble(false), duration);
       }
     };
 
-    walker.addEventListener('click', triggerJump);
+    // Keep initial greeting visible briefly then fade out cleanly
+    bubbleTimer = window.setTimeout(() => setShowBubble(false), 3800);
+
+    const onHeroClick = (e: MouseEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (!target) return;
+      // Ignore clicks on buttons, links, hero card, or directly on the character
+      if (
+        target.closest('.hero-card') ||
+        target.closest('a') ||
+        target.closest('button') ||
+        target.closest('.voxel-walker')
+      ) {
+        return;
+      }
+
+      const stage = walker.parentElement;
+      if (!stage) return;
+      const rect = stage.getBoundingClientRect();
+      const clickedCenterX = e.clientX - rect.left;
+      targetPx = clampX(clickedCenterX - width / 2);
+
+      if (prefersReducedMotion) {
+        currentPx = targetPx;
+        return;
+      }
+
+      if (Math.abs(targetPx - currentPx) > 4) {
+        dir = targetPx >= currentPx ? 1 : -1;
+        setShowBubble(false);
+        if (marker) {
+          marker.style.left = `${Math.round(targetPx + width / 2)}px`;
+          marker.classList.add('is-active');
+        }
+      }
+    };
+
+    const onWalkerClick = (e: MouseEvent) => {
+      e.stopPropagation();
+      if (jumpY < 0.05) {
+        jumpVel = 6.2;
+        spawnSparkles();
+        showMessage('woohoo!', 1400);
+      }
+    };
+
+    const onResize = () => {
+      currentPx = clampX(currentPx);
+      targetPx = clampX(targetPx);
+    };
+
+    heroSection?.addEventListener('click', onHeroClick);
+    walker.addEventListener('click', onWalkerClick);
+    window.addEventListener('resize', onResize);
 
     let rafId = 0;
     let last = performance.now();
@@ -284,66 +337,35 @@ export function VoxelHero() {
       last = now;
       const t = (now - start) * 0.001;
 
-      const stageW = walker.parentElement?.clientWidth || window.innerWidth;
-      const minX = 0.08;
-      const maxX = Math.max(minX + 0.1, (stageW - width) / Math.max(stageW, 1) - 0.05);
+      // Move ONLY toward clicked target position
+      const dist = targetPx - currentPx;
+      const isWalking = !prefersReducedMotion && Math.abs(dist) > 2;
 
-      let isWalking = false;
-
-      if (!prefersReducedMotion) {
-        if (pauseTimer > 0) {
-          pauseTimer -= dt;
-          if (pauseTimer <= 0) {
-            setShowBubble(false);
-          }
-        } else {
-          isWalking = true;
-          const speed = 0.075; // ~13s full meadow stroll
-          xFrac += dir * speed * dt;
-          walkedSincePause += speed * dt;
-          walkPhase += dt * 7.8;
-
-          if (xFrac >= maxX) {
-            xFrac = maxX;
-            dir = -1;
-            pauseTimer = 2.1;
-            walkedSincePause = 0;
-            nextPauseDist = 0.24 + Math.random() * 0.18;
-            phraseIdx = (phraseIdx + 1) % phrases.length;
-            setBubble(phrases[phraseIdx]);
-            setShowBubble(true);
-          } else if (xFrac <= minX) {
-            xFrac = minX;
-            dir = 1;
-            pauseTimer = 2.1;
-            walkedSincePause = 0;
-            nextPauseDist = 0.24 + Math.random() * 0.18;
-            phraseIdx = (phraseIdx + 1) % phrases.length;
-            setBubble(phrases[phraseIdx]);
-            setShowBubble(true);
-          } else if (walkedSincePause >= nextPauseDist) {
-            pauseTimer = 2.4;
-            walkedSincePause = 0;
-            nextPauseDist = 0.25 + Math.random() * 0.18;
-            phraseIdx = (phraseIdx + 1) % phrases.length;
-            setBubble(phrases[phraseIdx]);
-            setShowBubble(true);
-          }
+      if (isWalking) {
+        const speed = 225; // crisp, responsive walk speed (px/sec)
+        const step = Math.sign(dist) * Math.min(Math.abs(dist), speed * dt);
+        currentPx += step;
+        dir = Math.sign(dist);
+        walkPhase += dt * 9.5;
+        if (Math.abs(targetPx - currentPx) <= 2) {
+          currentPx = targetPx;
+          marker?.classList.remove('is-active');
+          showMessage("hi! i'm nithin", 2000);
         }
+      } else {
+        currentPx = targetPx;
       }
 
-      // Position wrapper horizontally across the meadow background
-      const px = Math.round(xFrac * stageW);
-      walker.style.transform = `translate3d(${px}px, 0, 0)`;
+      walker.style.transform = `translate3d(${Math.round(currentPx)}px, 0, 0)`;
 
-      // Smooth body facing angle (slight 3/4 walk angle so glasses/face stay visible!)
+      // Smooth facing angle: 3/4 walk angle when moving, face viewer when stopped
       const targetYaw = isWalking ? dir * 1.15 : 0;
-      yaw += (targetYaw - yaw) * (1 - Math.exp(-7 * dt));
+      yaw += (targetYaw - yaw) * (1 - Math.exp(-8 * dt));
       world.rotation.y = yaw;
 
-      // Leg & arm swing choreography
+      // Articulated arms & legs
       if (isWalking) {
-        const swing = Math.sin(walkPhase) * 0.62;
+        const swing = Math.sin(walkPhase) * 0.65;
         leftLeg.rotation.x = swing;
         rightLeg.rotation.x = -swing;
         leftArm.rotation.x = -swing * 0.72;
@@ -352,15 +374,15 @@ export function VoxelHero() {
         rightArm.rotation.z = 0.08;
         head.rotation.y = Math.sin(walkPhase * 0.5) * 0.08;
       } else {
-        const settle = 1 - Math.exp(-9 * dt);
+        const settle = 1 - Math.exp(-10 * dt);
         leftLeg.rotation.x *= 1 - settle;
         rightLeg.rotation.x *= 1 - settle;
         leftArm.rotation.x *= 1 - settle;
         rightArm.rotation.x *= 1 - settle;
-        // Friendly wave when paused!
-        leftArm.rotation.z += (-0.12 + Math.sin(t * 2.1) * 0.05 - leftArm.rotation.z) * settle;
-        rightArm.rotation.z += (2.45 + Math.sin(t * 5.2) * 0.34 - rightArm.rotation.z) * settle;
-        head.rotation.y += (Math.sin(t * 1.2) * 0.1 - head.rotation.y) * settle;
+        // Relaxed friendly wave when standing still
+        leftArm.rotation.z += (-0.12 + Math.sin(t * 2.0) * 0.04 - leftArm.rotation.z) * settle;
+        rightArm.rotation.z += (2.45 + Math.sin(t * 4.8) * 0.32 - rightArm.rotation.z) * settle;
+        head.rotation.y += (Math.sin(t * 1.1) * 0.08 - head.rotation.y) * settle;
       }
 
       // Periodic blink
@@ -381,12 +403,12 @@ export function VoxelHero() {
       const strideBob = isWalking ? Math.abs(Math.sin(walkPhase)) * 0.16 : 0;
       char.position.y = jumpY + strideBob;
 
-      // Ground contact shadow responds to height
+      // Ground contact shadow
       const shadowScale = Math.max(0.55, 1.05 - char.position.y * 0.14);
       shadow.scale.set(shadowScale, shadowScale * 0.6, 1);
       shadowMat.opacity = Math.max(0.14, 0.32 - char.position.y * 0.05);
 
-      // Update sparkles
+      // Sparkles
       for (let i = sparkles.length - 1; i >= 0; i--) {
         const sp = sparkles[i];
         sp.life -= dt * 1.15;
@@ -408,7 +430,9 @@ export function VoxelHero() {
 
     return () => {
       cancelAnimationFrame(rafId);
-      walker.removeEventListener('click', triggerJump);
+      heroSection?.removeEventListener('click', onHeroClick);
+      walker.removeEventListener('click', onWalkerClick);
+      window.removeEventListener('resize', onResize);
       if (bubbleTimer) window.clearTimeout(bubbleTimer);
       disposables.forEach((d) => d.dispose());
       renderer.dispose();
@@ -416,23 +440,26 @@ export function VoxelHero() {
   }, []);
 
   return (
-    <div
-      ref={walkerRef}
-      className="voxel-walker"
-      role="button"
-      tabIndex={0}
-      aria-label="Walking 3D voxel character of Nithin KS — click to jump"
-      onKeyDown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          walkerRef.current?.click();
-        }
-      }}
-    >
-      <div className={`voxel-bubble ${showBubble ? 'is-visible' : ''}`}>
-        {bubble}
+    <>
+      <div ref={markerRef} className="voxel-target-marker" aria-hidden="true" />
+      <div
+        ref={walkerRef}
+        className="voxel-walker"
+        role="button"
+        tabIndex={0}
+        aria-label="3D voxel character of Nithin KS — click anywhere in the hero to walk there, or click the character to jump"
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            walkerRef.current?.click();
+          }
+        }}
+      >
+        <div className={`voxel-bubble ${showBubble ? 'is-visible' : ''}`}>
+          {bubble}
+        </div>
+        <div ref={canvasHostRef} className="voxel-walker-canvas" />
       </div>
-      <div ref={canvasHostRef} className="voxel-walker-canvas" />
-    </div>
+    </>
   );
 }

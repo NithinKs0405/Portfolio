@@ -1,5 +1,4 @@
 import {
-  ArrowDown,
   Award,
   Code2,
   Download,
@@ -121,28 +120,7 @@ export function App() {
 
               <h1 className="hero-title">Hi, I&apos;m {profile.name}</h1>
               <p className="hero-role">{profile.headline}</p>
-              <p className="hero-desc">{profile.subline}</p>
-
-              <div className="hero-actions">
-                <a href="#work" className="px-btn px-btn--primary">
-                  <span>View Projects</span>
-                  <ArrowDown size={14} strokeWidth={2.4} />
-                </a>
-                <a
-                  href={profile.resumePdfUrl}
-                  download="Nithin-KS-Resume.pdf"
-                  className="px-btn"
-                >
-                  <Download size={14} strokeWidth={2.2} />
-                  <span>Download CV</span>
-                </a>
-              </div>
-
-              <div className="hero-mini-meta">
-                <span>📍 {profile.location}</span>
-                <span>🎓 CGPA 7.33 / 10</span>
-                <span>⚡ Patent + Paper</span>
-              </div>
+              <p className="hero-desc hero-desc--tight">{profile.subline}</p>
             </div>
           </div>
         </section>
