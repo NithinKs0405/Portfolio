@@ -74,6 +74,18 @@ export interface EducationItem {
   detail: string;
 }
 
+export interface AwardItem {
+  id: string;
+  year: string;
+  title: string;
+  org: string;
+  kind: 'PATENT' | 'PUBLICATION' | 'CERTIFICATE' | 'DEGREE';
+  credentialNote: string;
+  /** Drop your certificate photo in /public/certificates/ and set e.g. "/certificates/ibm-python.jpg" */
+  imageUrl?: string;
+  suggestedFile: string;
+}
+
 export interface ResumeData {
   profile: {
     name: string;
@@ -95,6 +107,6 @@ export interface ResumeData {
   projects: ProjectItem[];
   skills: SkillGroup[];
   education: EducationItem[];
-  awards: { year: string; title: string; org: string }[];
+  awards: AwardItem[];
   gallery: GalleryItem[];
 }

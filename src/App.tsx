@@ -12,7 +12,7 @@ import {
 } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { resumeData } from './data/resume';
-import { ProjectItem } from './types';
+import { AwardItem, ProjectItem } from './types';
 import { AlpineBackdrop } from './components/AlpineBackdrop';
 import { VoxelHero } from './components/VoxelHero';
 import { PixelLaptop } from './components/PixelLaptop';
@@ -20,6 +20,7 @@ import { SunsetContact } from './components/SunsetContact';
 
 export function App() {
   const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
+  const [selectedAward, setSelectedAward] = useState<AwardItem | null>(null);
   const [projectTrack, setProjectTrack] = useState<'AIML' | 'ANALYTICS'>('AIML');
   const [toast, setToast] = useState<string | null>(null);
 
@@ -52,15 +53,18 @@ export function App() {
     return () => observer.disconnect();
   }, []);
 
-  // Close project modal on Escape
+  // Close modals on Escape
   useEffect(() => {
-    if (!selectedProject) return;
+    if (!selectedProject && !selectedAward) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setSelectedProject(null);
+      if (e.key === 'Escape') {
+        setSelectedProject(null);
+        setSelectedAward(null);
+      }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [selectedProject]);
+  }, [selectedProject, selectedAward]);
 
   const { profile, projects, skills, education, awards } = resumeData;
   const flagship = projects[0]; // Repo Guardian — patent + journal publication
@@ -416,17 +420,15 @@ export function App() {
             </div>
 
             <div className="honors-grid reveal">
-              {[
-                ...awards,
-                {
-                  year: '2027',
-                  title: 'B.Tech AI & Data Science (CGPA 7.33 / 10)',
-                  org: 'Sri Shakthi Institute of Engineering and Technology',
-                },
-              ].map((item, idx) => {
+              {awards.map((item, idx) => {
                 const Icon = honorIcons[idx % honorIcons.length];
                 return (
-                  <article key={item.title} className="honor-frame">
+                  <button
+                    key={item.id}
+                    type="button"
+                    className="honor-frame honor-frame--clickable"
+                    onClick={() => setSelectedAward(item)}
+                  >
                     <div className="honor-top">
                       <div className={`honor-icon ${honorTones[idx % honorTones.length]}`}>
                         <Icon size={20} strokeWidth={2.2} />
@@ -435,7 +437,10 @@ export function App() {
                     </div>
                     <h3 className="honor-title">{item.title}</h3>
                     <p className="honor-org">{item.org}</p>
-                  </article>
+                    <span className="honor-cta">
+                      {item.imageUrl ? 'VIEW PHOTO ↗' : 'VIEW CERTIFICATE ↗'}
+                    </span>
+                  </button>
                 );
               })}
             </div>
@@ -510,6 +515,78 @@ export function App() {
                   type="button"
                   className="px-btn"
                   onClick={() => setSelectedProject(null)}
+                >
+                  Close Window
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Pixel OS Certificate / Photo Viewer Modal */}
+      {selectedAward && (
+        <div
+          className="modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-label={selectedAward.title}
+          onClick={() => setSelectedAward(null)}
+        >
+          <div className="modal-window" onClick={(e) => e.stopPropagation()}>
+            <div className="os-titlebar">
+              <span>CERTIFICATE_VIEWER.EXE · {selectedAward.kind}</span>
+              <button
+                type="button"
+                onClick={() => setSelectedAward(null)}
+                style={{ display: 'inline-flex', alignItems: 'center', gap: 4, color: '#fff' }}
+              >
+                <X size={15} />
+                <span>CLOSE</span>
+              </button>
+            </div>
+            <div className="modal-body">
+              {selectedAward.imageUrl ? (
+                <div className="cert-photo-frame">
+                  <img
+                    src={selectedAward.imageUrl}
+                    alt={selectedAward.title}
+                    className="cert-photo-img"
+                  />
+                </div>
+              ) : (
+                <div className="cert-placeholder">
+                  <div className="cert-seal">★</div>
+                  <div className="cert-placeholder-kind">{selectedAward.kind} · {selectedAward.year}</div>
+                  <h3 className="cert-placeholder-title">{selectedAward.title}</h3>
+                  <p className="cert-placeholder-org">{selectedAward.org}</p>
+                  <p className="cert-placeholder-note">
+                    {selectedAward.credentialNote}
+                  </p>
+                  <div className="cert-upload-tip">
+                    Add your photo at <code>public{selectedAward.suggestedFile}</code> and set{' '}
+                    <code>imageUrl: &apos;{selectedAward.suggestedFile}&apos;</code> in{' '}
+                    <code>src/data/resume.ts</code>.
+                  </div>
+                </div>
+              )}
+
+              <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 18 }}>
+                {selectedAward.imageUrl && (
+                  <a
+                    href={selectedAward.imageUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="px-btn px-btn--primary"
+                  >
+                    <span>Open Full Image</span>
+                    <ExternalLink size={14} />
+                  </a>
+                )}
+                <button
+                  type="button"
+                  className="px-btn"
+                  onClick={() => setSelectedAward(null)}
                 >
                   Close Window
                 </button>
