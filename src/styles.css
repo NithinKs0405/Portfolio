@@ -386,31 +386,6 @@ a {
   cursor: pointer;
 }
 
-.voxel-target-marker {
-  position: absolute;
-  bottom: 26px;
-  width: 22px;
-  height: 10px;
-  border: 3px solid #fffdf7;
-  box-shadow: 0 0 0 2px var(--ink);
-  border-radius: 50%;
-  transform: translateX(-50%) scale(0.6);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.2s ease, transform 0.2s ease;
-}
-
-.voxel-target-marker.is-active {
-  opacity: 1;
-  transform: translateX(-50%) scale(1);
-  animation: targetPulse 0.9s ease-in-out infinite;
-}
-
-@keyframes targetPulse {
-  0%, 100% { transform: translateX(-50%) scale(1); }
-  50% { transform: translateX(-50%) scale(1.25); }
-}
-
 .voxel-walker {
   position: absolute;
   left: 0;

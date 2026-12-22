@@ -61,7 +61,6 @@ function fillGrid(ctx: CanvasRenderingContext2D, rows: string[], palette: Record
 export function VoxelHero() {
   const walkerRef = useRef<HTMLDivElement>(null);
   const canvasHostRef = useRef<HTMLDivElement>(null);
-  const markerRef = useRef<HTMLDivElement>(null);
   const walkZoneRef = useRef<HTMLDivElement>(null);
   const [bubble, setBubble] = useState("hi! i'm nithin");
   const [showBubble, setShowBubble] = useState(true);
@@ -69,7 +68,6 @@ export function VoxelHero() {
   useEffect(() => {
     const walker = walkerRef.current;
     const container = canvasHostRef.current;
-    const marker = markerRef.current;
     const walkZone = walkZoneRef.current;
     if (!walker || !container || !walkZone) return;
 
@@ -539,12 +537,6 @@ export function VoxelHero() {
       if (Math.abs(targetPx - currentPx) > 4) {
         dir = targetPx >= currentPx ? 1 : -1;
         setShowBubble(false);
-        if (marker) {
-          const targetCenter = targetPx + width / 2;
-          marker.style.left = `${Math.round(targetCenter)}px`;
-          marker.style.bottom = `${Math.round(getDeckHeightPx(targetCenter) - 5)}px`;
-          marker.classList.add('is-active');
-        }
       }
     };
 
@@ -601,7 +593,6 @@ export function VoxelHero() {
         waveTimer = 0;
         if (Math.abs(targetPx - currentPx) <= 2) {
           currentPx = targetPx;
-          marker?.classList.remove('is-active');
           bubbleIdx = (bubbleIdx + 1) % bubbles.length;
           showMessage(bubbles[bubbleIdx], 2600);
         }
@@ -718,7 +709,6 @@ export function VoxelHero() {
         className="voxel-walk-zone"
         aria-label="Click along this meadow path to walk Nithin here"
       />
-      <div ref={markerRef} className="voxel-target-marker" aria-hidden="true" />
       <div
         ref={walkerRef}
         className="voxel-walker"
