@@ -88,7 +88,7 @@ export function App() {
           <a href="#showcase" className="px-nav-link">Showcase</a>
           <a href="#work" className="px-nav-link">Projects</a>
           <a href="#about" className="px-nav-link">About</a>
-          <a href="#honors" className="px-nav-link">Honors</a>
+          <a href="#honors" className="px-nav-link">Certs</a>
           <a href="#contact" className="px-nav-link">Contact</a>
         </nav>
 
@@ -412,10 +412,10 @@ export function App() {
             <div className="sec-head reveal">
               <div>
                 <span className="sec-kicker">VERIFIED BADGES</span>
-                <h2 className="sec-title">Honors &amp; Certs</h2>
+                <h2 className="sec-title">Certifications</h2>
               </div>
               <p className="sec-sub">
-                Filed patent, peer-reviewed publication, and industry certifications.
+                Verified industry and skill certifications — click any card to view the certificate photo.
               </p>
             </div>
 

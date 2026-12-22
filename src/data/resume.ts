@@ -330,24 +330,6 @@ export const resumeData: ResumeData = {
 
   awards: [
     {
-      id: 'patent-repo-guardian',
-      year: '2025',
-      title: 'Patent Application No: 202541103590 — Repo Guardian',
-      org: 'The Multi-Agent Bug Hunter',
-      kind: 'PATENT',
-      credentialNote: 'Indian Patent Application No: 202541103590 (2025).',
-      suggestedFile: '/certificates/patent-202541103590.jpg',
-    },
-    {
-      id: 'journal-paper',
-      year: '2025',
-      title: 'Journal of Advancement in Data Computational Statistics and Data Analysis',
-      org: 'Volume 01, Issue 03, 2025',
-      kind: 'PUBLICATION',
-      credentialNote: 'Published peer-reviewed article — Volume 01, Issue 03, 2025.',
-      suggestedFile: '/certificates/journal-paper.jpg',
-    },
-    {
       id: 'cert-ibm-skillsbuild',
       year: '2026',
       title: 'Data Analytics For Beginners (Using R)',
@@ -412,15 +394,6 @@ export const resumeData: ResumeData = {
       verifyUrl:
         'https://courses.cognitiveclass.ai/certificates/563d57c8f0764e63ace222287aa316c5',
       suggestedFile: '/certificates/ibm-python-101.png',
-    },
-    {
-      id: 'degree-btech',
-      year: '2027',
-      title: 'B.Tech AI & Data Science (CGPA 7.33 / 10)',
-      org: 'Sri Shakthi Institute of Engineering and Technology',
-      kind: 'DEGREE',
-      credentialNote: '2023–2027 Cohort · Coimbatore, Tamil Nadu.',
-      suggestedFile: '/certificates/btech-marksheet.jpg',
     },
   ],
 
