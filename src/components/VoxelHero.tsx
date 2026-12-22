@@ -11,7 +11,7 @@ export function VoxelHero() {
   const canvasHostRef = useRef<HTMLDivElement>(null);
   const markerRef = useRef<HTMLDivElement>(null);
   const walkZoneRef = useRef<HTMLDivElement>(null);
-  const [bubble, setBubble] = useState("click meadow to walk!");
+  const [bubble, setBubble] = useState("hi! i'm nithin");
   const [showBubble, setShowBubble] = useState(true);
 
   useEffect(() => {
@@ -257,7 +257,7 @@ export function VoxelHero() {
       }
     };
 
-    // Click-to-walk state (NO autonomous roaming!)
+    // Walking, jumping & brief greeting-wave state (NO autonomous roaming)
     const getStageW = () => walker.parentElement?.clientWidth || window.innerWidth;
     const clampX = (px: number) => {
       const maxX = Math.max(0, getStageW() - width);
@@ -271,10 +271,13 @@ export function VoxelHero() {
     let yaw = 0;
     let jumpVel = 0;
     let jumpY = 0;
+    let waveTimer = 0; // relaxed arms at sides by default; waves briefly on click/arrival!
     let pointerX = 0;
     let pointerY = 0;
     let hasPointer = false;
     let bubbleTimer: number | null = null;
+    const bubbles = ["hi! i'm nithin", 'building rag & agents', 'ai & ds builder'];
+    let bubbleIdx = 0;
 
     const showMessage = (msg: string, duration = 2200) => {
       setBubble(msg);
@@ -347,6 +350,7 @@ export function VoxelHero() {
       e.stopPropagation();
       if (jumpY < 0.05) {
         jumpVel = 6.2;
+        waveTimer = 1.6;
         spawnSparkles();
         showMessage('woohoo!', 1400);
       }
@@ -384,20 +388,22 @@ export function VoxelHero() {
       last = now;
       const t = (now - start) * 0.001;
 
-      // Move ONLY toward clicked target position
+      // Move ONLY toward clicked target position — relaxed Minecraft-style stroll speed
       const dist = targetPx - currentPx;
       const isWalking = !prefersReducedMotion && Math.abs(dist) > 2;
 
       if (isWalking) {
-        const speed = 225; // crisp, responsive walk speed (px/sec)
+        const speed = 175; // crisp readable stroll matching reference video
         const step = Math.sign(dist) * Math.min(Math.abs(dist), speed * dt);
         currentPx += step;
         dir = Math.sign(dist);
-        walkPhase += dt * 9.5;
+        walkPhase += dt * 7.8;
+        waveTimer = 0;
         if (Math.abs(targetPx - currentPx) <= 2) {
           currentPx = targetPx;
           marker?.classList.remove('is-active');
-          showMessage("hi! i'm nithin", 2000);
+          bubbleIdx = (bubbleIdx + 1) % bubbles.length;
+          showMessage(bubbles[bubbleIdx], 2600);
         }
       } else {
         currentPx = targetPx;
@@ -410,48 +416,56 @@ export function VoxelHero() {
 
       walker.style.transform = `translate3d(${Math.round(currentPx)}px, ${-Math.round(walkerYOffset)}px, 0)`;
 
-      // Smooth facing angle: 3/4 walk angle when moving, face viewer when stopped
-      const targetYaw = isWalking ? dir * 1.15 : 0;
-      yaw += (targetYaw - yaw) * (1 - Math.exp(-8 * dt));
+      // True crisp 90-degree side profile while walking (like reference video), smoothly turning front when stopped
+      const targetYaw = isWalking ? dir * (Math.PI * 0.5) : 0;
+      yaw += (targetYaw - yaw) * (1 - Math.exp(-11 * dt));
       world.rotation.y = yaw;
 
-      // Articulated arms & legs
+      // Classic Minecraft-style voxel walk vs relaxed arms-at-sides idle stance!
       if (isWalking) {
-        const swing = Math.sin(walkPhase) * 0.65;
-        leftLeg.rotation.x = swing;
-        rightLeg.rotation.x = -swing;
-        leftArm.rotation.x = -swing * 0.72;
-        rightArm.rotation.x = swing * 0.72;
-        leftArm.rotation.z = -0.08;
-        rightArm.rotation.z = 0.08;
+        const swing = Math.sin(walkPhase);
+        leftLeg.rotation.x = swing * 0.72;
+        rightLeg.rotation.x = -swing * 0.72;
+        // Opposite arm swings naturally with each stride
+        leftArm.rotation.x = -swing * 0.68;
+        rightArm.rotation.x = swing * 0.68;
+        leftArm.rotation.z = -0.06;
+        rightArm.rotation.z = 0.06;
       } else {
-        const settle = 1 - Math.exp(-10 * dt);
+        const settle = 1 - Math.exp(-11 * dt);
         leftLeg.rotation.x *= 1 - settle;
         rightLeg.rotation.x *= 1 - settle;
         leftArm.rotation.x *= 1 - settle;
         rightArm.rotation.x *= 1 - settle;
-        // Relaxed friendly wave when standing still
-        leftArm.rotation.z += (-0.12 + Math.sin(t * 2.0) * 0.04 - leftArm.rotation.z) * settle;
-        rightArm.rotation.z += (2.45 + Math.sin(t * 4.8) * 0.32 - rightArm.rotation.z) * settle;
+        // Calm idle arms straight down at sides (matching video), with brief friendly wave only on click!
+        if (waveTimer > 0) {
+          waveTimer = Math.max(0, waveTimer - dt);
+          leftArm.rotation.z += (-0.08 - leftArm.rotation.z) * settle;
+          rightArm.rotation.z += (2.4 + Math.sin(t * 9.0) * 0.32 - rightArm.rotation.z) * settle;
+        } else {
+          leftArm.rotation.z += (-0.04 + Math.sin(t * 2.1) * 0.025 - leftArm.rotation.z) * settle;
+          rightArm.rotation.z += (0.04 - Math.sin(t * 2.1) * 0.025 - rightArm.rotation.z) * settle;
+        }
       }
 
-      // Expressive head tracking relative to Nithin's actual head position on screen
-      const headLerp = 1 - Math.exp(-10 * dt);
-      if (!prefersReducedMotion && hasPointer) {
+      // Expressive head rotation tracking the cursor when stopped; faces cleanly forward along walk path when moving
+      const headLerp = 1 - Math.exp(-11 * dt);
+      if (!prefersReducedMotion && !isWalking && hasPointer) {
         const walkerRect = walker.getBoundingClientRect();
         const headScreenX = walkerRect.left + width / 2;
         const headScreenY = walkerRect.bottom - headOffsetFromBottomPx - jumpY * 43;
         const dx = pointerX - headScreenX;
         const dy = pointerY - headScreenY;
-        const desiredWorldYaw = Math.atan2(dx, 260);
-        const maxHeadYaw = isWalking ? 0.45 : 0.85;
-        const targetHeadYaw = Math.max(-maxHeadYaw, Math.min(maxHeadYaw, desiredWorldYaw - yaw));
-        const targetHeadPitch = Math.max(-0.42, Math.min(0.36, Math.atan2(dy, 320)));
-        head.rotation.y += (targetHeadYaw - head.rotation.y) * headLerp;
-        head.rotation.x += (targetHeadPitch - head.rotation.x) * headLerp;
+        const desiredYaw = Math.max(-0.78, Math.min(0.78, Math.atan2(dx, 240)));
+        const desiredPitch = Math.max(-0.28, Math.min(0.28, Math.atan2(dy, 300)));
+        head.rotation.y += (desiredYaw - head.rotation.y) * headLerp;
+        head.rotation.x += (desiredPitch - head.rotation.x) * headLerp;
+      } else if (isWalking) {
+        // Crisp profile head straight ahead with tiny natural nod per step
+        head.rotation.y += (0 - head.rotation.y) * headLerp;
+        head.rotation.x += (Math.sin(walkPhase * 2) * 0.03 - head.rotation.x) * headLerp;
       } else {
-        const idleYaw = isWalking ? Math.sin(walkPhase * 0.5) * 0.06 : Math.sin(t * 1.1) * 0.06;
-        head.rotation.y += (idleYaw - head.rotation.y) * headLerp;
+        head.rotation.y += (0 - head.rotation.y) * headLerp;
         head.rotation.x += (0 - head.rotation.x) * headLerp;
       }
 
@@ -461,7 +475,7 @@ export function VoxelHero() {
       eyeLeft.scale.y = 0.16 * eyeScaleY;
       eyeRight.scale.y = 0.16 * eyeScaleY;
 
-      // Jump physics + natural stride bob
+      // Jump physics + subtle crisp walk bob + gentle idle breathing
       if (jumpY > 0 || jumpVel !== 0) {
         jumpVel -= 18 * dt;
         jumpY += jumpVel * dt;
@@ -470,7 +484,7 @@ export function VoxelHero() {
           jumpVel = 0;
         }
       }
-      const strideBob = isWalking ? Math.abs(Math.sin(walkPhase)) * 0.16 : 0;
+      const strideBob = isWalking ? Math.abs(Math.sin(walkPhase)) * 0.1 : Math.sin(t * 2.2) * 0.02;
       char.position.y = jumpY + strideBob;
 
       // Ground contact shadow
