@@ -432,11 +432,60 @@ function WaterfallFx() {
 }
 
 /**
+ * Crisp retro Bayer/checkerboard pixel-dither transition dissolving the sunny
+ * alpine meadow seamlessly into the warm cream (#f5f1e6) section below — zero harsh line.
+ */
+function PixelDitherTransition() {
+  const cols = 180;
+  const rows = 5;
+  const size = 8;
+  const rects: { x: number; y: number; fill: string }[] = [];
+
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      // Pseudo-random deterministic hash matching Bayer pixel scatter
+      const h = Math.sin(c * 12.9898 + r * 78.233) * 43758.5453;
+      const rand = h - Math.floor(h);
+      const checker = (r + c) % 2 === 0;
+      let fill = '';
+      if (r === 0) {
+        fill = rand < 0.78 ? (rand < 0.4 ? '#5da639' : '#73bd48') : '#f5f1e6';
+      } else if (r === 1) {
+        fill = checker ? (rand < 0.72 ? '#6db544' : '#85cb52') : rand < 0.25 ? '#6db544' : '';
+      } else if (r === 2) {
+        fill = checker ? (rand < 0.55 ? '#6bb242' : '#7ec64e') : '';
+      } else if (r === 3) {
+        fill = checker && rand < 0.58 ? '#6eb446' : rand < 0.14 ? '#7fc453' : '';
+      } else {
+        fill = rand < 0.18 ? '#72b84a' : '';
+      }
+      if (fill) {
+        rects.push({ x: c * size, y: r * size, fill });
+      }
+    }
+  }
+
+  return (
+    <svg
+      className="alpine-dither-edge pixelated"
+      viewBox={`0 0 ${cols * size} ${rows * size}`}
+      preserveAspectRatio="none"
+      aria-hidden="true"
+    >
+      {rects.map((rect, i) => (
+        <rect key={i} x={rect.x} y={rect.y} width={size} height={size} fill={rect.fill} />
+      ))}
+    </svg>
+  );
+}
+
+/**
  * Wide U-shaped pixel-art Swiss alpine valley hero backdrop with:
  * - High-detail Lauterbrunnen background
  * - Two larger cozy wooden alpine chalets with chimney smoke
  * - Rustic arched wooden footbridge over the winding river
  * - Real-time animated flowing waterfall, splash droplets & rising mist
+ * - Crisp pixel-dithered meadow -> cream scroll transition
  */
 export function AlpineBackdrop() {
   return (
@@ -460,6 +509,7 @@ export function AlpineBackdrop() {
         {/* Sturdy arched wooden footbridge spanning the foreground river */}
         <PixelBridge />
       </svg>
+      <PixelDitherTransition />
     </>
   );
 }

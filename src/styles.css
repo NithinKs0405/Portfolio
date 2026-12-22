@@ -233,7 +233,7 @@ a {
   display: flex;
   flex-direction: column;
   justify-content: flex-start;
-  border-bottom: 4px solid var(--ink);
+  --hero-scroll: 0px;
 }
 
 .alpine-backdrop-img {
@@ -243,6 +243,8 @@ a {
   height: 100%;
   object-fit: cover;
   object-position: center bottom;
+  transform: translate3d(0, calc(var(--hero-scroll) * 0.16), 0);
+  will-change: transform;
   pointer-events: none;
   z-index: 1;
 }
@@ -265,6 +267,18 @@ a {
   z-index: 3;
 }
 
+.alpine-dither-edge {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  width: 100%;
+  height: 44px;
+  display: block;
+  pointer-events: none;
+  z-index: 4;
+}
+
 .hero-inner {
   position: relative;
   z-index: 10;
@@ -275,6 +289,8 @@ a {
   flex-direction: column;
   align-items: center;
   text-align: center;
+  transform: translate3d(0, calc(var(--hero-scroll) * 0.28), 0);
+  will-change: transform;
   pointer-events: none;
 }
 
@@ -416,8 +432,8 @@ a {
   position: absolute;
   left: 0;
   bottom: 0;
-  width: 200px;
-  height: 260px;
+  width: 180px;
+  height: 250px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -429,10 +445,9 @@ a {
 }
 
 .voxel-walker-canvas {
-  width: 200px;
-  height: 220px;
+  width: 180px;
+  height: 210px;
   line-height: 0;
-  filter: drop-shadow(0 2px 3px rgba(24, 48, 22, 0.22));
 }
 
 .voxel-bubble {

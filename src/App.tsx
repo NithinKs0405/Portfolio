@@ -53,6 +53,24 @@ export function App() {
     return () => observer.disconnect();
   }, []);
 
+  // Smooth hero scroll parallax (silky transition into the cream section)
+  useEffect(() => {
+    const hero = document.getElementById('home');
+    if (!hero || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    let ticking = false;
+    const onScroll = () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        const y = Math.min(window.scrollY, window.innerHeight);
+        hero.style.setProperty('--hero-scroll', `${y}px`);
+        ticking = false;
+      });
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
   // Close modals on Escape
   useEffect(() => {
     if (!selectedProject && !selectedAward) return;
