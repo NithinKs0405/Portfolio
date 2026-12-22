@@ -905,6 +905,29 @@ a {
   display: block;
 }
 
+.cert-meta-bar {
+  margin-top: 12px;
+  padding: 10px 14px;
+  background: var(--cream);
+  border: 3px solid var(--ink);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.cert-meta-bar strong {
+  font-family: var(--font-display);
+  font-size: 0.96rem;
+  color: var(--ink);
+}
+
+.cert-meta-bar span {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  line-height: 1.45;
+  color: var(--ink-muted);
+}
+
 .cert-placeholder {
   border: 4px solid var(--ink);
   box-shadow: var(--shadow-sm);

@@ -81,8 +81,10 @@ export interface AwardItem {
   org: string;
   kind: 'PATENT' | 'PUBLICATION' | 'CERTIFICATE' | 'DEGREE';
   credentialNote: string;
-  /** Drop your certificate photo in /public/certificates/ and set e.g. "/certificates/ibm-python.jpg" */
+  /** Drop your certificate photo in /public/certificates/ and set e.g. "/certificates/ibm-python-101.png" */
   imageUrl?: string;
+  /** Optional external verification link printed on the certificate */
+  verifyUrl?: string;
   suggestedFile: string;
 }
 

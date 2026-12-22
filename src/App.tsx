@@ -547,13 +547,19 @@ export function App() {
             </div>
             <div className="modal-body">
               {selectedAward.imageUrl ? (
-                <div className="cert-photo-frame">
-                  <img
-                    src={selectedAward.imageUrl}
-                    alt={selectedAward.title}
-                    className="cert-photo-img"
-                  />
-                </div>
+                <>
+                  <div className="cert-photo-frame">
+                    <img
+                      src={selectedAward.imageUrl}
+                      alt={selectedAward.title}
+                      className="cert-photo-img"
+                    />
+                  </div>
+                  <div className="cert-meta-bar">
+                    <strong>{selectedAward.title}</strong>
+                    <span>{selectedAward.org} · {selectedAward.credentialNote}</span>
+                  </div>
+                </>
               ) : (
                 <div className="cert-placeholder">
                   <div className="cert-seal">★</div>
@@ -580,6 +586,17 @@ export function App() {
                     className="px-btn px-btn--primary"
                   >
                     <span>Open Full Image</span>
+                    <ExternalLink size={14} />
+                  </a>
+                )}
+                {selectedAward.verifyUrl && (
+                  <a
+                    href={selectedAward.verifyUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="px-btn"
+                  >
+                    <span>Verify Credential</span>
                     <ExternalLink size={14} />
                   </a>
                 )}
