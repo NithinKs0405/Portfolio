@@ -16,6 +16,7 @@ import { AlpineBackdrop } from './components/AlpineBackdrop';
 import { VoxelHero } from './components/VoxelHero';
 import { PixelLaptop } from './components/PixelLaptop';
 import { SunsetContact } from './components/SunsetContact';
+import { LoadingScreen } from './components/LoadingScreen';
 
 export function App() {
   const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
@@ -76,6 +77,8 @@ export function App() {
 
   return (
     <>
+      <LoadingScreen />
+
       {/* Floating Pixel Top Navigation */}
       <header className="px-nav">
         <a href="#home" className="px-brand">

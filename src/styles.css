@@ -432,6 +432,7 @@ a {
   width: 220px;
   height: 250px;
   line-height: 0;
+  filter: drop-shadow(0 2px 3px rgba(24, 48, 22, 0.22));
 }
 
 .voxel-bubble {
@@ -1222,6 +1223,150 @@ a {
 
 .modal-body {
   padding: 26px;
+}
+
+/* ---------- Retro Alpine Loading Screen ---------- */
+.loader-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: linear-gradient(to bottom, #4b9ae6 0%, #72baf7 58%, #9cd4ff 84%, #6db84b 84%, #52943a 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  transition: opacity 0.45s ease, transform 0.45s ease;
+}
+
+.loader-screen.is-leaving {
+  opacity: 0;
+  transform: scale(1.02);
+  pointer-events: none;
+}
+
+.loader-cloud {
+  position: absolute;
+  background: rgba(255, 255, 255, 0.9);
+  height: 24px;
+  box-shadow: 0 -10px 0 0 rgba(255, 255, 255, 0.85), 18px 8px 0 0 rgba(215, 238, 255, 0.7);
+}
+
+.loader-cloud--left {
+  top: 14%;
+  left: 10%;
+  width: 112px;
+  animation: loaderDrift 4s ease-in-out infinite alternate;
+}
+
+.loader-cloud--right {
+  top: 22%;
+  right: 12%;
+  width: 96px;
+  animation: loaderDrift 4.8s ease-in-out infinite alternate-reverse;
+}
+
+@keyframes loaderDrift {
+  from { transform: translateX(-10px); }
+  to { transform: translateX(12px); }
+}
+
+.loader-window {
+  width: min(440px, 100%);
+  background: var(--paper);
+  border: 4px solid var(--ink);
+  box-shadow: 8px 8px 0 rgba(22, 32, 42, 0.9);
+  position: relative;
+  z-index: 2;
+}
+
+.loader-body {
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.loader-brand-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.loader-badge {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  background: var(--pine-bright);
+  color: var(--paper);
+  border: 3px solid var(--ink);
+  box-shadow: 3px 3px 0 var(--ink);
+  font-family: var(--font-pixel);
+  font-size: 0.95rem;
+}
+
+.loader-title {
+  font-family: var(--font-pixel);
+  font-size: 1.05rem;
+  color: var(--ink);
+}
+
+.loader-sub {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--ink-muted);
+  margin-top: 2px;
+}
+
+.loader-bar {
+  display: grid;
+  grid-template-columns: repeat(14, minmax(0, 1fr));
+  gap: 4px;
+  padding: 6px;
+  background: var(--cream-dark);
+  border: 3px solid var(--ink);
+}
+
+.loader-block {
+  height: 18px;
+  background: rgba(22, 32, 42, 0.1);
+  transition: background 0.12s ease;
+}
+
+.loader-block.is-filled {
+  background: linear-gradient(to bottom, #6cc452 0%, #3d8e46 100%);
+  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.18);
+}
+
+.loader-status {
+  font-family: var(--font-pixel);
+  font-size: 0.58rem;
+  color: var(--pine);
+  letter-spacing: 0.04em;
+}
+
+.loader-cursor {
+  display: inline-block;
+  margin-left: 2px;
+  animation: blinkDot 0.9s steps(2, end) infinite;
+}
+
+.loader-meadow {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 16%;
+  border-top: 4px solid var(--ink);
+  background: repeating-linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.08) 0px,
+    rgba(255, 255, 255, 0.08) 12px,
+    transparent 12px,
+    transparent 24px
+  );
+  pointer-events: none;
 }
 
 /* ---------- Toast ---------- */
