@@ -28,99 +28,6 @@ function sampleWaterfall(t: number) {
 }
 
 /**
- * Pixel-art Swiss wooden chalet component scaled crisply inside the 1344x756 viewBox.
- */
-function PixelChalet({ x, y, w = 158, flip = false }: { x: number; y: number; w?: number; flip?: boolean }) {
-  const h = w * 0.62;
-  const cx = x + w / 2;
-  return (
-    <g transform={flip ? `translate(${cx * 2}, 0) scale(-1, 1)` : undefined}>
-      {/* Ground contact shadow */}
-      <rect x={x + 2} y={y + h - 4} width={w + 4} height={9} fill="rgba(20, 42, 18, 0.34)" />
-
-      {/* Chimney + soft smoke wisps */}
-      <rect x={x + w * 0.68} y={y - 6} width={16} height={28} fill="#7d848d" />
-      <rect x={x + w * 0.66} y={y - 10} width={20} height={6} fill="#5c626a" />
-      <rect x={x + w * 0.71} y={y - 24} width={8} height={8} fill="#f4f8ff" opacity="0.65">
-        <animate attributeName="y" values={`${y - 22};${y - 46}`} dur="4.2s" repeatCount="indefinite" />
-        <animate attributeName="opacity" values="0.7;0" dur="4.2s" repeatCount="indefinite" />
-      </rect>
-      <rect x={x + w * 0.75} y={y - 30} width={10} height={10} fill="#f4f8ff" opacity="0.5">
-        <animate attributeName="y" values={`${y - 28};${y - 56}`} dur="4.2s" begin="-2.1s" repeatCount="indefinite" />
-        <animate attributeName="opacity" values="0.6;0" dur="4.2s" begin="-2.1s" repeatCount="indefinite" />
-      </rect>
-
-      {/* Stone foundation base */}
-      <rect x={x + 12} y={y + h - 22} width={w - 24} height={22} fill="#8a8f96" />
-      <rect x={x + 12} y={y + h - 22} width={w - 24} height={4} fill="#6c7178" />
-      {/* Stone block accents */}
-      <rect x={x + 20} y={y + h - 14} width={18} height={6} fill="#9ea3aa" />
-      <rect x={x + 56} y={y + h - 12} width={22} height={6} fill="#777c84" />
-      <rect x={x + 104} y={y + h - 14} width={16} height={6} fill="#9ea3aa" />
-
-      {/* Warm timber cabin walls */}
-      <rect x={x + 14} y={y + h * 0.34} width={w - 28} height={h * 0.44} fill="#a36b3e" />
-      {/* Horizontal wood log striations */}
-      <rect x={x + 14} y={y + h * 0.42} width={w - 28} height={3} fill="#85522c" />
-      <rect x={x + 14} y={y + h * 0.52} width={w - 28} height={3} fill="#85522c" />
-      <rect x={x + 14} y={y + h * 0.62} width={w - 28} height={3} fill="#85522c" />
-      <rect x={x + 14} y={y + h * 0.72} width={w - 28} height={3} fill="#764725" />
-
-      {/* Darker shaded right gable wall */}
-      <rect x={x + w * 0.66} y={y + h * 0.34} width={w * 0.25} height={h * 0.44} fill="#7d4e2b" />
-      <rect x={x + w * 0.66} y={y + h - 22} width={w * 0.25} height={22} fill="#6e737a" />
-
-      {/* Gable triangle under roof */}
-      <polygon
-        points={`${x + 14},${y + h * 0.34} ${x + w * 0.41},${y + 12} ${x + w * 0.66},${y + h * 0.34}`}
-        fill="#955f35"
-      />
-
-      {/* Pitched dark slate roof with wide snowy-edge eaves */}
-      <polygon
-        points={`${x - 6},${y + h * 0.39} ${x + w * 0.42},${y - 2} ${x + w * 0.96},${y + h * 0.37} ${x + w * 0.94},${y + h * 0.45} ${x + w * 0.41},${y + 12} ${x - 2},${y + h * 0.45}`}
-        fill="#443832"
-      />
-      {/* Highlight roof ridge & eaves trim */}
-      <polygon
-        points={`${x - 4},${y + h * 0.39} ${x + w * 0.42},${y - 2} ${x + w * 0.43},${y + 4} ${x + 1},${y + h * 0.42}`}
-        fill="#665349"
-      />
-      <polygon
-        points={`${x + w * 0.42},${y - 2} ${x + w * 0.96},${y + h * 0.37} ${x + w * 0.72},${y + h * 0.39} ${x + w * 0.41},${y + 10}`}
-        fill="#53443c"
-      />
-
-      {/* Wooden balcony & railing */}
-      <rect x={x + 10} y={y + h * 0.56} width={w * 0.58} height={6} fill="#6f4323" />
-      <rect x={x + 10} y={y + h * 0.46} width={w * 0.58} height={4} fill="#8a552e" />
-      {[0.08, 0.16, 0.24, 0.32, 0.4, 0.48, 0.56].map((f) => (
-        <rect key={f} x={x + w * f} y={y + h * 0.49} width={4} height={9} fill="#5e371b" />
-      ))}
-      {/* Flower boxes along balcony */}
-      <rect x={x + 22} y={y + h * 0.45} width={14} height={4} fill="#3f7d3a" />
-      <rect x={x + 25} y={y + h * 0.43} width={4} height={3} fill="#ff6b6b" />
-      <rect x={x + 56} y={y + h * 0.45} width={16} height={4} fill="#3f7d3a" />
-      <rect x={x + 61} y={y + h * 0.43} width={4} height={3} fill="#ffd166" />
-
-      {/* Warm glowing chalet windows */}
-      <rect x={x + 26} y={y + h * 0.37} width={16} height={14} fill="#462b19" />
-      <rect x={x + 29} y={y + h * 0.4} width={10} height={8} fill="#ffe082" />
-      <rect x={x + 58} y={y + h * 0.37} width={16} height={14} fill="#462b19" />
-      <rect x={x + 61} y={y + h * 0.4} width={10} height={8} fill="#ffd54f" />
-
-      {/* Lower floor windows & timber door */}
-      <rect x={x + 24} y={y + h * 0.65} width={18} height={14} fill="#462b19" />
-      <rect x={x + 27} y={y + h * 0.68} width={12} height={8} fill="#ffdd75" />
-      <rect x={x + 54} y={y + h * 0.64} width={16} height={28} fill="#512e16" />
-      <rect x={x + 66} y={y + h * 0.77} width={3} height={3} fill="#ffd166" />
-      <rect x={x + 78} y={y + h * 0.65} width={16} height={14} fill="#462b19" />
-      <rect x={x + 81} y={y + h * 0.68} width={10} height={8} fill="#ffdd75" />
-    </g>
-  );
-}
-
-/**
  * Arched rustic wooden pixel-art footbridge spanning the foreground river
  * strictly from x=520 to x=805 so Nithin walks smoothly up and over the deck.
  */
@@ -433,8 +340,7 @@ function WaterfallFx() {
 
 /**
  * Wide U-shaped pixel-art Swiss alpine valley hero backdrop with:
- * - High-detail Lauterbrunnen background
- * - Two larger cozy wooden alpine chalets with chimney smoke
+ * - High-detail Lauterbrunnen background (including its two native handcrafted chalets)
  * - Rustic arched wooden footbridge over the winding river
  * - Real-time animated flowing waterfall, splash droplets & rising mist
  */
@@ -454,9 +360,6 @@ export function AlpineBackdrop() {
         preserveAspectRatio="xMidYMax slice"
         aria-hidden="true"
       >
-        {/* Larger cozy Swiss wooden chalets replacing tiny background ones */}
-        <PixelChalet x={46} y={584} w={172} />
-        <PixelChalet x={1156} y={584} w={168} flip />
         {/* Sturdy arched wooden footbridge spanning the foreground river */}
         <PixelBridge />
       </svg>

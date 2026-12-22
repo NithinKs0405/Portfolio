@@ -83,7 +83,7 @@ export function App() {
       <header className="px-nav">
         <a href="#home" className="px-brand">
           <span className="px-brand-badge">NK</span>
-          <span>NITHIN.AI</span>
+          <span>NITHIN K S</span>
         </a>
 
         <nav className="px-nav-links" aria-label="Main navigation">
