@@ -233,7 +233,6 @@ a {
   display: flex;
   flex-direction: column;
   justify-content: flex-start;
-  --hero-scroll: 0px;
 }
 
 .alpine-backdrop-img {
@@ -243,8 +242,6 @@ a {
   height: 100%;
   object-fit: cover;
   object-position: center bottom;
-  transform: translate3d(0, calc(var(--hero-scroll) * 0.16), 0);
-  will-change: transform;
   pointer-events: none;
   z-index: 1;
 }
@@ -277,8 +274,6 @@ a {
   flex-direction: column;
   align-items: center;
   text-align: center;
-  transform: translate3d(0, calc(var(--hero-scroll) * 0.28), 0);
-  will-change: transform;
   pointer-events: none;
 }
 
