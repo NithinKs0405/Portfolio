@@ -229,64 +229,63 @@ a {
   min-height: 100vh;
   width: 100%;
   overflow: hidden;
-  background: linear-gradient(
-    to bottom,
-    #3584d8 0%,
-    #5ea9ec 30%,
-    #9dd3f8 62%,
-    #daf3ff 86%,
-    #e8f8ff 100%
-  );
+  background: #61b2fb;
   display: flex;
   flex-direction: column;
   justify-content: center;
   border-bottom: 4px solid var(--ink);
 }
 
-.alpine-backdrop {
+.alpine-backdrop-img {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
+  object-fit: cover;
+  object-position: center bottom;
   pointer-events: none;
   z-index: 1;
 }
 
-.alpine-clouds {
+.alpine-waterfall-mist {
   position: absolute;
-  inset: 0;
+  right: 15.5%;
+  bottom: 14.5%;
+  width: 15%;
+  height: 11%;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(255, 255, 255, 0.36) 0%,
+    rgba(255, 255, 255, 0) 70%
+  );
   pointer-events: none;
   z-index: 2;
-  overflow: hidden;
+  animation: mistPulse 4.6s ease-in-out infinite;
 }
 
-.pixel-cloud {
+@keyframes mistPulse {
+  0%, 100% {
+    opacity: 0.45;
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    opacity: 0.85;
+    transform: translateY(-6px) scale(1.08);
+  }
+}
+
+.alpine-sky-vignette {
   position: absolute;
-  opacity: 0.94;
-  animation: cloudDrift linear infinite;
-}
-
-@keyframes cloudDrift {
-  from { transform: translateX(-180px); }
-  to { transform: translateX(calc(100vw + 220px)); }
-}
-
-.pixel-sun {
-  position: absolute;
-  top: 13%;
-  right: 12%;
-  width: 72px;
-  height: 72px;
-  background: #ffe066;
-  border: 3px solid var(--ink);
-  box-shadow: 0 0 0 8px rgba(255, 224, 102, 0.28), 0 0 0 18px rgba(255, 224, 102, 0.12);
-  z-index: 1;
-  animation: sunFloat 5.5s ease-in-out infinite;
-}
-
-@keyframes sunFloat {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-6px); }
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    rgba(30, 80, 140, 0.08) 0%,
+    rgba(255, 255, 255, 0) 32%,
+    rgba(22, 32, 42, 0.06) 100%
+  );
+  pointer-events: none;
+  z-index: 2;
 }
 
 .hero-inner {
@@ -302,9 +301,10 @@ a {
 }
 
 .hero-card {
-  background: rgba(255, 253, 247, 0.92);
+  background: rgba(255, 253, 247, 0.88);
   border: 4px solid var(--ink);
   box-shadow: var(--shadow-lg);
+  backdrop-filter: blur(4px);
   padding: clamp(24px, 3.2vw, 38px);
 }
 
