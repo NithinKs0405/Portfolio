@@ -372,7 +372,7 @@ a {
   left: 0;
   right: 0;
   bottom: 0;
-  height: 295px;
+  height: 360px;
   z-index: 6;
   pointer-events: none;
   overflow: hidden;
@@ -406,7 +406,7 @@ a {
 .voxel-walker {
   position: absolute;
   left: 0;
-  bottom: 4px;
+  bottom: 0;
   width: 220px;
   height: 290px;
   display: flex;
@@ -1264,7 +1264,7 @@ a {
   }
 
   .voxel-meadow-stage {
-    height: 250px;
+    height: 310px;
   }
 
   .voxel-walker {

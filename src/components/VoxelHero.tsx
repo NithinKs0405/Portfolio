@@ -39,8 +39,14 @@ export function VoxelHero() {
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(34, width / height, 0.1, 40);
-    camera.position.set(0, 2.35, 9.2);
-    camera.lookAt(0, 1.9, 0);
+    camera.position.set(0, 2.45, 9.5);
+    camera.lookAt(0, 2.38, 0);
+    camera.updateMatrixWorld();
+    camera.updateProjectionMatrix();
+
+    // Compute exact pixel height of Nithin's sneaker soles (world y=0) from canvas bottom
+    const soleNdc = new THREE.Vector3(0, 0, 0).project(camera);
+    const soleOffsetFromBottomPx = ((soleNdc.y + 1) * 0.5) * height;
 
     // Bright alpine daylight 3-point lighting matching the Lauterbrunnen valley
     scene.add(new THREE.HemisphereLight(0xe6f6ff, 0x4f9a3e, 1.15));
@@ -275,6 +281,25 @@ export function VoxelHero() {
     // Keep initial greeting visible briefly then fade out cleanly
     bubbleTimer = window.setTimeout(() => setShowBubble(false), 3800);
 
+    // Exact grass & wooden bridge deck height above the hero bottom edge (in px)
+    const getDeckHeightPx = (centerX: number) => {
+      const heroRect = heroSection?.getBoundingClientRect();
+      const stageW = getStageW();
+      const heroH = heroRect?.height || window.innerHeight;
+      const coverScale = Math.max(stageW / 1344, heroH / 756);
+      const offsetX = (stageW - 1344 * coverScale) / 2;
+      const bridgeStart = offsetX + 520 * coverScale;
+      const bridgeEnd = offsetX + 805 * coverScale;
+      // SVG meadow turf is at y=728 (28px above image bottom 756)
+      // SVG bridge deck surface is a quadratic Bezier cresting at y=712 (16px higher)
+      let yImg = 728;
+      if (centerX > bridgeStart && centerX < bridgeEnd) {
+        const u = (centerX - bridgeStart) / (bridgeEnd - bridgeStart);
+        yImg = 728 - 4 * u * (1 - u) * 16;
+      }
+      return (756 - yImg) * coverScale;
+    };
+
     const onHeroClick = (e: MouseEvent) => {
       const target = e.target as HTMLElement | null;
       if (!target) return;
@@ -303,7 +328,9 @@ export function VoxelHero() {
         dir = targetPx >= currentPx ? 1 : -1;
         setShowBubble(false);
         if (marker) {
-          marker.style.left = `${Math.round(targetPx + width / 2)}px`;
+          const targetCenter = targetPx + width / 2;
+          marker.style.left = `${Math.round(targetCenter)}px`;
+          marker.style.bottom = `${Math.round(getDeckHeightPx(targetCenter) - 5)}px`;
           marker.classList.add('is-active');
         }
       }
@@ -356,22 +383,12 @@ export function VoxelHero() {
         currentPx = targetPx;
       }
 
-      // Ground contact shadow + arched bridge elevation so Nithin walks OVER the bridge, never IN the river!
-      const heroRect = heroSection?.getBoundingClientRect();
-      const stageW = getStageW();
-      const heroH = heroRect?.height || window.innerHeight;
-      const coverScale = Math.max(stageW / 1344, heroH / 756);
-      const offsetX = (stageW - 1344 * coverScale) / 2;
+      // Pin Nithin's exact sneaker soles (soleOffsetFromBottomPx) straight onto the grass/bridge deck
       const charCenterX = currentPx + width / 2;
-      const bridgeStart = offsetX + 520 * coverScale;
-      const bridgeEnd = offsetX + 805 * coverScale;
-      let bridgeLiftPx = 0;
-      if (charCenterX > bridgeStart && charCenterX < bridgeEnd) {
-        const u = (charCenterX - bridgeStart) / (bridgeEnd - bridgeStart);
-        bridgeLiftPx = Math.sin(u * Math.PI) * (24 * coverScale);
-      }
+      const deckHeightPx = getDeckHeightPx(charCenterX);
+      const walkerYOffset = deckHeightPx - soleOffsetFromBottomPx;
 
-      walker.style.transform = `translate3d(${Math.round(currentPx)}px, ${-Math.round(bridgeLiftPx)}px, 0)`;
+      walker.style.transform = `translate3d(${Math.round(currentPx)}px, ${-Math.round(walkerYOffset)}px, 0)`;
 
       // Smooth facing angle: 3/4 walk angle when moving, face viewer when stopped
       const targetYaw = isWalking ? dir * 1.15 : 0;
