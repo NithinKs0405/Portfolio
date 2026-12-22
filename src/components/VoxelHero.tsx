@@ -10,14 +10,16 @@ export function VoxelHero() {
   const walkerRef = useRef<HTMLDivElement>(null);
   const canvasHostRef = useRef<HTMLDivElement>(null);
   const markerRef = useRef<HTMLDivElement>(null);
-  const [bubble, setBubble] = useState("click anywhere to walk!");
+  const walkZoneRef = useRef<HTMLDivElement>(null);
+  const [bubble, setBubble] = useState("click meadow to walk!");
   const [showBubble, setShowBubble] = useState(true);
 
   useEffect(() => {
     const walker = walkerRef.current;
     const container = canvasHostRef.current;
     const marker = markerRef.current;
-    if (!walker || !container) return;
+    const walkZone = walkZoneRef.current;
+    if (!walker || !container || !walkZone) return;
 
     const heroSection = walker.closest('.alpine-hero') as HTMLElement | null;
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -350,7 +352,8 @@ export function VoxelHero() {
       targetPx = clampX(targetPx);
     };
 
-    heroSection?.addEventListener('click', onHeroClick);
+    // Listen strictly inside the character-height walking zone (not the sky/cliffs above)
+    walkZone.addEventListener('click', onHeroClick);
     walker.addEventListener('click', onWalkerClick);
     window.addEventListener('resize', onResize);
 
@@ -462,7 +465,7 @@ export function VoxelHero() {
 
     return () => {
       cancelAnimationFrame(rafId);
-      heroSection?.removeEventListener('click', onHeroClick);
+      walkZone.removeEventListener('click', onHeroClick);
       walker.removeEventListener('click', onWalkerClick);
       window.removeEventListener('resize', onResize);
       if (bubbleTimer) window.clearTimeout(bubbleTimer);
@@ -473,13 +476,18 @@ export function VoxelHero() {
 
   return (
     <>
+      <div
+        ref={walkZoneRef}
+        className="voxel-walk-zone"
+        aria-label="Click along this meadow path to walk Nithin here"
+      />
       <div ref={markerRef} className="voxel-target-marker" aria-hidden="true" />
       <div
         ref={walkerRef}
         className="voxel-walker"
         role="button"
         tabIndex={0}
-        aria-label="3D voxel character of Nithin KS — click anywhere in the hero to walk there, or click the character to jump"
+        aria-label="3D voxel character of Nithin KS — click along the meadow path to walk there, or click the character to jump"
         onKeyDown={(e) => {
           if (e.key === 'Enter' || e.key === ' ') {
             e.preventDefault();

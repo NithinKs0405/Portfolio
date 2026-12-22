@@ -234,7 +234,6 @@ a {
   flex-direction: column;
   justify-content: flex-start;
   border-bottom: 4px solid var(--ink);
-  cursor: pointer;
 }
 
 .alpine-backdrop-img {
@@ -375,7 +374,17 @@ a {
   height: 360px;
   z-index: 6;
   pointer-events: none;
-  overflow: hidden;
+  overflow: visible;
+}
+
+.voxel-walk-zone {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 225px;
+  pointer-events: auto;
+  cursor: pointer;
 }
 
 .voxel-target-marker {
