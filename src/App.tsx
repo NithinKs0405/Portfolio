@@ -20,6 +20,7 @@ import { SunsetContact } from './components/SunsetContact';
 
 export function App() {
   const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
+  const [projectTrack, setProjectTrack] = useState<'AIML' | 'ANALYTICS'>('AIML');
   const [toast, setToast] = useState<string | null>(null);
 
   const notify = useCallback((msg: string) => {
@@ -65,6 +66,7 @@ export function App() {
   const flagship = projects[0]; // Repo Guardian — patent + journal publication
   const aimlProjects = projects.filter((p) => p.track === 'AIML');
   const analyticsProjects = projects.filter((p) => p.track === 'ANALYTICS');
+  const visibleProjects = projectTrack === 'AIML' ? aimlProjects : analyticsProjects;
 
   const honorIcons = [ShieldCheck, FileText, Code2, Sparkles, Award, GraduationCap];
   const honorTones = ['', 'honor-icon--sky', 'honor-icon--green', '', 'honor-icon--sky', 'honor-icon--green'];
@@ -80,8 +82,7 @@ export function App() {
 
         <nav className="px-nav-links" aria-label="Main navigation">
           <a href="#showcase" className="px-nav-link">Showcase</a>
-          <a href="#work" className="px-nav-link">AI &amp; ML</a>
-          <a href="#analytics" className="px-nav-link">Analytics</a>
+          <a href="#work" className="px-nav-link">Projects</a>
           <a href="#about" className="px-nav-link">About</a>
           <a href="#honors" className="px-nav-link">Honors</a>
           <a href="#contact" className="px-nav-link">Contact</a>
@@ -249,46 +250,48 @@ export function App() {
           </div>
         </section>
 
-        {/* 3. AI & ML PROJECTS (DEDICATED SECTION) */}
-        <section id="work" className="px-section px-section--meadow">
+        {/* 3. PROJECTS SECTION WITH SIDE-BY-SIDE TRACK SWITCHER BUTTONS */}
+        <section
+          id="work"
+          className={`px-section ${
+            projectTrack === 'AIML' ? 'px-section--meadow' : 'px-section--sky'
+          }`}
+        >
           <div className="container">
             <div className="sec-head reveal">
               <div>
-                <span className="sec-kicker">TRACK 01 · AI &amp; ML</span>
-                <h2 className="sec-title">AI &amp; ML Projects</h2>
+                <span className="sec-kicker">
+                  {projectTrack === 'AIML' ? 'TRACK 01 · AI & ML' : 'TRACK 02 · DATA ANALYTICS'}
+                </span>
+                <h2 className="sec-title">
+                  {projectTrack === 'AIML' ? 'AI & ML Projects' : 'Data Analytics'}
+                </h2>
               </div>
-              <p className="sec-sub">
-                Computer vision, multi-agent LLM systems, and real-time anomaly detection — each linked directly to its GitHub repo.
-              </p>
-            </div>
 
-            <div className="laptop-grid laptop-grid--2col reveal">
-              {aimlProjects.map((proj) => (
-                <PixelLaptop
-                  key={proj.id}
-                  project={proj}
-                  onOpen={setSelectedProject}
-                />
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* 3B. DATA ANALYTICS PROJECTS (DEDICATED SECTION) */}
-        <section id="analytics" className="px-section px-section--sky">
-          <div className="container">
-            <div className="sec-head reveal">
-              <div>
-                <span className="sec-kicker">TRACK 02 · ANALYTICS</span>
-                <h2 className="sec-title">Data Analytics</h2>
+              <div className="track-switcher" role="tablist" aria-label="Choose project track">
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={projectTrack === 'AIML'}
+                  className={`px-btn ${projectTrack === 'AIML' ? 'px-btn--primary' : ''}`}
+                  onClick={() => setProjectTrack('AIML')}
+                >
+                  <span>AI &amp; ML ({aimlProjects.length})</span>
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={projectTrack === 'ANALYTICS'}
+                  className={`px-btn ${projectTrack === 'ANALYTICS' ? 'px-btn--sky' : ''}`}
+                  onClick={() => setProjectTrack('ANALYTICS')}
+                >
+                  <span>Data Analytics ({analyticsProjects.length})</span>
+                </button>
               </div>
-              <p className="sec-sub">
-                KPI dashboards, SQL/Python analytics pipelines, and predictive churn studies — linked directly to GitHub.
-              </p>
             </div>
 
-            <div className="laptop-grid laptop-grid--2col reveal">
-              {analyticsProjects.map((proj) => (
+            <div className="laptop-grid laptop-grid--2col track-fade" key={projectTrack}>
+              {visibleProjects.map((proj) => (
                 <PixelLaptop
                   key={proj.id}
                   project={proj}

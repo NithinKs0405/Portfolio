@@ -185,6 +185,33 @@ a {
   color: var(--paper);
 }
 
+.px-btn--sky {
+  background: #68b5ff;
+  color: var(--ink);
+}
+
+.track-switcher {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.track-fade {
+  animation: trackFadeIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes trackFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 .px-btn--sm {
   padding: 7px 12px;
   font-size: 0.64rem;
