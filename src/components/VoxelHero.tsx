@@ -46,9 +46,11 @@ export function VoxelHero() {
     camera.updateMatrixWorld();
     camera.updateProjectionMatrix();
 
-    // Compute exact pixel height of Nithin's sneaker soles (world y=0) from canvas bottom
+    // Compute exact pixel height of Nithin's sneaker soles (world y=0) and eyes (y=3.04) from canvas bottom
     const soleNdc = new THREE.Vector3(0, 0, 0).project(camera);
     const soleOffsetFromBottomPx = ((soleNdc.y + 1) * 0.5) * height;
+    const eyeNdc = new THREE.Vector3(0, 3.04, 0).project(camera);
+    const headOffsetFromBottomPx = ((eyeNdc.y + 1) * 0.5) * height;
 
     // Bright alpine daylight 3-point lighting matching the Lauterbrunnen valley
     scene.add(new THREE.HemisphereLight(0xe6f6ff, 0x4f9a3e, 1.15));
@@ -269,6 +271,9 @@ export function VoxelHero() {
     let yaw = 0;
     let jumpVel = 0;
     let jumpY = 0;
+    let pointerX = 0;
+    let pointerY = 0;
+    let hasPointer = false;
     let bubbleTimer: number | null = null;
 
     const showMessage = (msg: string, duration = 2200) => {
@@ -347,6 +352,16 @@ export function VoxelHero() {
       }
     };
 
+    const onPointerMove = (e: PointerEvent) => {
+      pointerX = e.clientX;
+      pointerY = e.clientY;
+      hasPointer = true;
+    };
+
+    const onPointerLeave = () => {
+      hasPointer = false;
+    };
+
     const onResize = () => {
       currentPx = clampX(currentPx);
       targetPx = clampX(targetPx);
@@ -355,6 +370,8 @@ export function VoxelHero() {
     // Listen strictly inside the character-height walking zone (not the sky/cliffs above)
     walkZone.addEventListener('click', onHeroClick);
     walker.addEventListener('click', onWalkerClick);
+    window.addEventListener('pointermove', onPointerMove, { passive: true });
+    document.addEventListener('pointerleave', onPointerLeave);
     window.addEventListener('resize', onResize);
 
     let rafId = 0;
@@ -407,7 +424,6 @@ export function VoxelHero() {
         rightArm.rotation.x = swing * 0.72;
         leftArm.rotation.z = -0.08;
         rightArm.rotation.z = 0.08;
-        head.rotation.y = Math.sin(walkPhase * 0.5) * 0.08;
       } else {
         const settle = 1 - Math.exp(-10 * dt);
         leftLeg.rotation.x *= 1 - settle;
@@ -417,7 +433,26 @@ export function VoxelHero() {
         // Relaxed friendly wave when standing still
         leftArm.rotation.z += (-0.12 + Math.sin(t * 2.0) * 0.04 - leftArm.rotation.z) * settle;
         rightArm.rotation.z += (2.45 + Math.sin(t * 4.8) * 0.32 - rightArm.rotation.z) * settle;
-        head.rotation.y += (Math.sin(t * 1.1) * 0.08 - head.rotation.y) * settle;
+      }
+
+      // Expressive head tracking relative to Nithin's actual head position on screen
+      const headLerp = 1 - Math.exp(-10 * dt);
+      if (!prefersReducedMotion && hasPointer) {
+        const walkerRect = walker.getBoundingClientRect();
+        const headScreenX = walkerRect.left + width / 2;
+        const headScreenY = walkerRect.bottom - headOffsetFromBottomPx - jumpY * 43;
+        const dx = pointerX - headScreenX;
+        const dy = pointerY - headScreenY;
+        const desiredWorldYaw = Math.atan2(dx, 260);
+        const maxHeadYaw = isWalking ? 0.45 : 0.85;
+        const targetHeadYaw = Math.max(-maxHeadYaw, Math.min(maxHeadYaw, desiredWorldYaw - yaw));
+        const targetHeadPitch = Math.max(-0.42, Math.min(0.36, Math.atan2(dy, 320)));
+        head.rotation.y += (targetHeadYaw - head.rotation.y) * headLerp;
+        head.rotation.x += (targetHeadPitch - head.rotation.x) * headLerp;
+      } else {
+        const idleYaw = isWalking ? Math.sin(walkPhase * 0.5) * 0.06 : Math.sin(t * 1.1) * 0.06;
+        head.rotation.y += (idleYaw - head.rotation.y) * headLerp;
+        head.rotation.x += (0 - head.rotation.x) * headLerp;
       }
 
       // Periodic blink
@@ -467,6 +502,8 @@ export function VoxelHero() {
       cancelAnimationFrame(rafId);
       walkZone.removeEventListener('click', onHeroClick);
       walker.removeEventListener('click', onWalkerClick);
+      window.removeEventListener('pointermove', onPointerMove);
+      document.removeEventListener('pointerleave', onPointerLeave);
       window.removeEventListener('resize', onResize);
       if (bubbleTimer) window.clearTimeout(bubbleTimer);
       disposables.forEach((d) => d.dispose());
